@@ -416,4 +416,26 @@ describe('PlayForm — suggestions récentes', () => {
       screen.queryByRole('option', { name: /Léa/ }),
     ).not.toBeInTheDocument();
   });
+
+  it('closes the suggestions when tabbing out of the field', async () => {
+    const catan = await gameRepository.create({
+      name: 'Catan',
+      type: 'competitive',
+    });
+    await playerRepository.create({ name: 'Léa' });
+
+    const user = userEvent.setup();
+    renderForm(createScreen(catan.id));
+    await screen.findByText('Nouvelle partie');
+
+    await user.click(screen.getByLabelText('Ajouter un joueur'));
+    expect(
+      await screen.findByRole('option', { name: /Léa/ }),
+    ).toBeInTheDocument();
+
+    await user.tab();
+    expect(
+      screen.queryByRole('option', { name: /Léa/ }),
+    ).not.toBeInTheDocument();
+  });
 });

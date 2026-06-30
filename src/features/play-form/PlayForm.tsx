@@ -143,7 +143,7 @@ export function PlayForm({ screen }: PlayFormProps) {
       }
     }
     function onKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape') setPlayerSuggestOpen(false);
+      if (e.key === 'Escape' || e.key === 'Tab') setPlayerSuggestOpen(false);
     }
     document.addEventListener('pointerdown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
