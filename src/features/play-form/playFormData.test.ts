@@ -243,3 +243,38 @@ describe('savePlay', () => {
     expect(await plays.listByGame(g.id)).toHaveLength(1);
   });
 });
+
+describe('loadPlayForm — recency', () => {
+  it('exposes game-recent and global-recent player ids, newest first', async () => {
+    const catan = await games.create({ name: 'Catan', type: 'competitive' });
+    const risk = await games.create({ name: 'Risk', type: 'competitive' });
+    const lea = await players.create({ name: 'Léa' });
+    const tom = await players.create({ name: 'Tom' });
+    const zoe = await players.create({ name: 'Zoé' });
+
+    await plays.create({
+      gameId: catan.id,
+      playedAt: new Date('2026-01-01'),
+      participations: [{ playerId: lea.id, isWinner: true, score: 1 }],
+    });
+    await plays.create({
+      gameId: risk.id,
+      playedAt: new Date('2026-03-01'),
+      participations: [{ playerId: zoe.id, isWinner: true, score: 1 }],
+    });
+    await plays.create({
+      gameId: catan.id,
+      playedAt: new Date('2026-06-01'),
+      participations: [{ playerId: tom.id, isWinner: true, score: 1 }],
+    });
+
+    const loaded = await loadPlayForm(
+      { mode: 'create', gameId: catan.id },
+      deps(),
+    );
+    // catan newest-first: tom (2026-06) then lea (2026-01)
+    expect(loaded?.gameRecentPlayerIds).toEqual([tom.id, lea.id]);
+    // all newest-first: tom (06) zoe (03) lea (01)
+    expect(loaded?.globalRecentPlayerIds).toEqual([tom.id, zoe.id, lea.id]);
+  });
+});
