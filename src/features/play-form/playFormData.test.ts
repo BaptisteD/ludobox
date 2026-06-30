@@ -301,7 +301,10 @@ describe('loadPlayForm — recency', () => {
       participations: [{ playerId: tom.id, isWinner: true, score: 1 }],
     });
 
-    const loaded = await loadPlayForm({ mode: 'edit', playId: edited.id }, deps());
+    const loaded = await loadPlayForm(
+      { mode: 'edit', playId: edited.id },
+      deps(),
+    );
     // catan newest-first: tom (06) then lea (01)
     expect(loaded?.gameRecentPlayerIds).toEqual([tom.id, lea.id]);
     // global newest-first: tom (06) zoe (03) lea (01)

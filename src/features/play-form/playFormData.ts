@@ -42,10 +42,7 @@ export interface PlayFormDeps {
     typeof playRepository,
     'get' | 'listByGame' | 'listAll' | 'create' | 'update'
   >;
-  participations: Pick<
-    typeof participationRepository,
-    'listByPlay' | 'getAll'
-  >;
+  participations: Pick<typeof participationRepository, 'listByPlay' | 'getAll'>;
 }
 
 const defaultDeps: PlayFormDeps = {
@@ -106,7 +103,12 @@ export async function loadPlayForm(
       };
     }),
   };
-  return { game, activePlayers, initial, ...computeRecency(allPlays, allParts, game.id) };
+  return {
+    game,
+    activePlayers,
+    initial,
+    ...computeRecency(allPlays, allParts, game.id),
+  };
 }
 
 export type SavePlayContext =
