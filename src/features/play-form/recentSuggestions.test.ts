@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { Participation, Play } from '@/domain/types';
-import { computeRecency } from './recentSuggestions';
+import type { Participation, Play, Player } from '@/domain/types';
+import { buildRecentSuggestions, computeRecency } from './recentSuggestions';
 
 const play = (id: string, gameId: string, playedAt: string): Play => ({
   id,
@@ -49,5 +49,85 @@ describe('computeRecency', () => {
       gameRecentPlayerIds: [],
       globalRecentPlayerIds: [],
     });
+  });
+});
+
+const player = (id: string, name: string): Player => ({
+  id,
+  name,
+  status: 'active',
+});
+
+describe('buildRecentSuggestions', () => {
+  const active = [
+    player('lea', 'Léa'),
+    player('tom', 'Tom'),
+    player('zoe', 'Zoé'),
+    player('max', 'Max'),
+    player('ana', 'Ana'),
+  ];
+
+  it('prioritises game-recent, then global-recent, then alphabetical', () => {
+    const out = buildRecentSuggestions({
+      gameRecentPlayerIds: ['tom'],
+      globalRecentPlayerIds: ['tom', 'zoe'],
+      activePlayers: active,
+      addedIds: new Set(),
+    });
+    // tom (game) → zoe (global, tom seen) → Ana (alphabetical first)
+    expect(out.map((p) => p.id)).toEqual(['tom', 'zoe', 'ana']);
+  });
+
+  it('excludes already-added players', () => {
+    const out = buildRecentSuggestions({
+      gameRecentPlayerIds: ['tom', 'lea'],
+      globalRecentPlayerIds: [],
+      activePlayers: active,
+      addedIds: new Set(['tom']),
+    });
+    expect(out.map((p) => p.id)).not.toContain('tom');
+    expect(out[0].id).toBe('lea');
+  });
+
+  it('skips archived players (absent from activePlayers)', () => {
+    const out = buildRecentSuggestions({
+      gameRecentPlayerIds: ['ghost', 'lea'],
+      globalRecentPlayerIds: [],
+      activePlayers: active, // no 'ghost'
+      addedIds: new Set(),
+    });
+    expect(out.map((p) => p.id)).not.toContain('ghost');
+    expect(out[0].id).toBe('lea');
+  });
+
+  it('caps at the limit (default 3)', () => {
+    const out = buildRecentSuggestions({
+      gameRecentPlayerIds: ['lea', 'tom', 'zoe', 'max'],
+      globalRecentPlayerIds: [],
+      activePlayers: active,
+      addedIds: new Set(),
+    });
+    expect(out.map((p) => p.id)).toEqual(['lea', 'tom', 'zoe']);
+  });
+
+  it('falls back to alphabetical active players when there is no history', () => {
+    const out = buildRecentSuggestions({
+      gameRecentPlayerIds: [],
+      globalRecentPlayerIds: [],
+      activePlayers: active,
+      addedIds: new Set(),
+    });
+    // fr, accent-insensitive: Ana, Léa, Max (Tom, Zoé beyond the cap)
+    expect(out.map((p) => p.name)).toEqual(['Ana', 'Léa', 'Max']);
+  });
+
+  it('assigns an avatar colour to each suggestion', () => {
+    const out = buildRecentSuggestions({
+      gameRecentPlayerIds: ['lea'],
+      globalRecentPlayerIds: [],
+      activePlayers: active,
+      addedIds: new Set(),
+    });
+    expect(out[0].color).toBeTruthy();
   });
 });

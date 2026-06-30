@@ -2,8 +2,9 @@
  * Pure helpers deriving the "recent players" suggestions for the play form.
  * Nothing is stored (project invariant) — both functions recompute from inputs.
  */
-import type { Participation, Play } from '@/domain/types';
+import type { Participation, Play, Player } from '@/domain/types';
 import { sortPlaysForHistory } from '@/domain/stats';
+import { avatarColorForName, type AutocompletePlayer } from '@/ui';
 
 export interface GameRecency {
   /** Player ids, most-recent-first, distinct — participations of one game. */
@@ -51,4 +52,57 @@ export function computeRecency(
   }
 
   return { gameRecentPlayerIds: game, globalRecentPlayerIds: global };
+}
+
+export interface RecentSuggestionsInput {
+  gameRecentPlayerIds: string[];
+  globalRecentPlayerIds: string[];
+  activePlayers: Player[];
+  addedIds: ReadonlySet<string>;
+  limit?: number;
+}
+
+/**
+ * The ≤`limit` players offered when the add-player field is focused but empty.
+ * Priority: recent-for-this-game → recent-across-all-games → remaining active
+ * players alphabetically (fr, accent-insensitive). Excludes already-added and
+ * archived players (intersection with `activePlayers`); de-duplicates across tiers.
+ */
+export function buildRecentSuggestions({
+  gameRecentPlayerIds,
+  globalRecentPlayerIds,
+  activePlayers,
+  addedIds,
+  limit = 3,
+}: RecentSuggestionsInput): AutocompletePlayer[] {
+  const byId = new Map(activePlayers.map((p) => [p.id, p]));
+  const alphabetical = [...activePlayers]
+    .sort(
+      (a, b) =>
+        a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' }) ||
+        a.id.localeCompare(b.id),
+    )
+    .map((p) => p.id);
+
+  const ordered = [
+    ...gameRecentPlayerIds,
+    ...globalRecentPlayerIds,
+    ...alphabetical,
+  ];
+
+  const picked: AutocompletePlayer[] = [];
+  const seen = new Set<string>();
+  for (const id of ordered) {
+    if (picked.length >= limit) break;
+    if (seen.has(id) || addedIds.has(id)) continue;
+    const player = byId.get(id); // undefined → archived/unknown → skip
+    if (!player) continue;
+    seen.add(id);
+    picked.push({
+      id: player.id,
+      name: player.name,
+      color: avatarColorForName(player.name),
+    });
+  }
+  return picked;
 }
