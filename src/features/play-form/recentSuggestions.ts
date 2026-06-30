@@ -16,7 +16,9 @@ export interface GameRecency {
  * Recency-ordered, de-duplicated player ids. Ordered by play recency
  * (`sortPlaysForHistory`: playedAt desc, createdAt desc). `gameId` scopes the
  * first list to one game; the second spans all games. Status is not filtered
- * here — the UI helper intersects with the active roster.
+ * here — the UI helper intersects with the active roster. Within a single
+ * play, the relative order of that play's players follows the input
+ * `participations` order — no intra-play ordering is imposed.
  */
 export function computeRecency(
   plays: Play[],

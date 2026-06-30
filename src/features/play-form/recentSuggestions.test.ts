@@ -43,4 +43,11 @@ describe('computeRecency', () => {
     // all newest-first: 'new'(lea,max) 'mid'(zoe) 'old'(lea seen, tom)
     expect(globalRecentPlayerIds).toEqual(['lea', 'max', 'zoe', 'tom']);
   });
+
+  it('returns empty lists for empty inputs', () => {
+    expect(computeRecency([], [], 'any')).toEqual({
+      gameRecentPlayerIds: [],
+      globalRecentPlayerIds: [],
+    });
+  });
 });
