@@ -277,4 +277,36 @@ describe('loadPlayForm — recency', () => {
     // all newest-first: tom (06) zoe (03) lea (01)
     expect(loaded?.globalRecentPlayerIds).toEqual([tom.id, zoe.id, lea.id]);
   });
+
+  it('exposes recency in edit mode too, scoped to the edited play’s game', async () => {
+    const catan = await games.create({ name: 'Catan', type: 'competitive' });
+    const risk = await games.create({ name: 'Risk', type: 'competitive' });
+    const lea = await players.create({ name: 'Léa' });
+    const tom = await players.create({ name: 'Tom' });
+    const zoe = await players.create({ name: 'Zoé' });
+
+    await plays.create({
+      gameId: catan.id,
+      playedAt: new Date('2026-01-01'),
+      participations: [{ playerId: lea.id, isWinner: true, score: 1 }],
+    });
+    await plays.create({
+      gameId: risk.id,
+      playedAt: new Date('2026-03-01'),
+      participations: [{ playerId: zoe.id, isWinner: true, score: 1 }],
+    });
+    const edited = await plays.create({
+      gameId: catan.id,
+      playedAt: new Date('2026-06-01'),
+      participations: [{ playerId: tom.id, isWinner: true, score: 1 }],
+    });
+
+    const loaded = await loadPlayForm({ mode: 'edit', playId: edited.id }, deps());
+    // catan newest-first: tom (06) then lea (01)
+    expect(loaded?.gameRecentPlayerIds).toEqual([tom.id, lea.id]);
+    // global newest-first: tom (06) zoe (03) lea (01)
+    expect(loaded?.globalRecentPlayerIds).toEqual([tom.id, zoe.id, lea.id]);
+    // the edited play's draft is still built (existing behavior preserved)
+    expect(loaded?.initial.participants.map((p) => p.name)).toEqual(['Tom']);
+  });
 });
