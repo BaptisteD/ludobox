@@ -130,4 +130,15 @@ describe('buildRecentSuggestions', () => {
     });
     expect(out[0].color).toBeTruthy();
   });
+
+  it('returns nothing when the limit is 0', () => {
+    const out = buildRecentSuggestions({
+      gameRecentPlayerIds: ['lea'],
+      globalRecentPlayerIds: [],
+      activePlayers: active,
+      addedIds: new Set(),
+      limit: 0,
+    });
+    expect(out).toEqual([]);
+  });
 });

@@ -94,7 +94,12 @@ export function buildRecentSuggestions({
   const seen = new Set<string>();
   for (const id of ordered) {
     if (picked.length >= limit) break;
-    if (seen.has(id) || addedIds.has(id)) continue;
+    if (seen.has(id)) continue;
+    // Mark added players seen too, so a later tier never reconsiders them.
+    if (addedIds.has(id)) {
+      seen.add(id);
+      continue;
+    }
     const player = byId.get(id); // undefined → archived/unknown → skip
     if (!player) continue;
     seen.add(id);
