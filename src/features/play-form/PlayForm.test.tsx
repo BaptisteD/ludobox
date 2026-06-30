@@ -290,3 +290,130 @@ describe('PlayForm — abandon guard', () => {
     ).toBeInTheDocument();
   });
 });
+
+describe('PlayForm — suggestions récentes', () => {
+  it('opens this game’s recent players on focus, without typing', async () => {
+    const catan = await gameRepository.create({
+      name: 'Catan',
+      type: 'competitive',
+    });
+    const risk = await gameRepository.create({
+      name: 'Risk',
+      type: 'competitive',
+    });
+    const lea = await playerRepository.create({ name: 'Léa' });
+    const tom = await playerRepository.create({ name: 'Tom' });
+    const max = await playerRepository.create({ name: 'Max' });
+    const zoe = await playerRepository.create({ name: 'Zoé' });
+    await playRepository.create({
+      gameId: catan.id,
+      playedAt: new Date('2026-05-01'),
+      participations: [
+        { playerId: lea.id, isWinner: true, score: 10 },
+        { playerId: tom.id, score: 5 },
+        { playerId: max.id, score: 3 },
+      ],
+    });
+    await playRepository.create({
+      gameId: risk.id,
+      playedAt: new Date('2026-05-02'),
+      participations: [{ playerId: zoe.id, isWinner: true, score: 1 }],
+    });
+
+    const user = userEvent.setup();
+    renderForm(createScreen(catan.id));
+    await screen.findByText('Nouvelle partie');
+
+    await user.click(screen.getByLabelText('Ajouter un joueur'));
+
+    expect(
+      await screen.findByRole('option', { name: /Léa/ }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: /Tom/ })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: /Max/ })).toBeInTheDocument();
+    // 3 recents for this game fill the cap → Zoé (other game) is not offered.
+    expect(
+      screen.queryByRole('option', { name: /Zoé/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('falls back to alphabetical active players (capped) with no history', async () => {
+    const catan = await gameRepository.create({
+      name: 'Catan',
+      type: 'competitive',
+    });
+    await playerRepository.create({ name: 'Zoé' });
+    await playerRepository.create({ name: 'Ana' });
+    await playerRepository.create({ name: 'Max' });
+    await playerRepository.create({ name: 'Bob' });
+
+    const user = userEvent.setup();
+    renderForm(createScreen(catan.id));
+    await screen.findByText('Nouvelle partie');
+
+    await user.click(screen.getByLabelText('Ajouter un joueur'));
+
+    expect(
+      await screen.findByRole('option', { name: /Ana/ }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: /Bob/ })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: /Max/ })).toBeInTheDocument();
+    // Zoé is alphabetically last → beyond the 3-suggestion cap.
+    expect(
+      screen.queryByRole('option', { name: /Zoé/ }),
+    ).not.toBeInTheDocument();
+    expect(screen.getAllByRole('option')).toHaveLength(3);
+  });
+
+  it('lets you pick recent players one after another without typing', async () => {
+    const catan = await gameRepository.create({
+      name: 'Catan',
+      type: 'competitive',
+    });
+    const lea = await playerRepository.create({ name: 'Léa' });
+    const tom = await playerRepository.create({ name: 'Tom' });
+    await playRepository.create({
+      gameId: catan.id,
+      playedAt: new Date('2026-05-01'),
+      participations: [
+        { playerId: lea.id, isWinner: true, score: 10 },
+        { playerId: tom.id, score: 5 },
+      ],
+    });
+
+    const user = userEvent.setup();
+    renderForm(createScreen(catan.id));
+    await screen.findByText('Nouvelle partie');
+
+    await user.click(screen.getByLabelText('Ajouter un joueur'));
+    await user.click(await screen.findByRole('option', { name: /Léa/ }));
+    // Léa is now a participant; popover stays open with Tom still offered.
+    expect(screen.getByLabelText('Score de Léa')).toBeInTheDocument();
+    await user.click(await screen.findByRole('option', { name: /Tom/ }));
+    expect(screen.getByLabelText('Score de Tom')).toBeInTheDocument();
+    // Nothing left to suggest → popover gone.
+    expect(screen.queryByRole('option')).not.toBeInTheDocument();
+  });
+
+  it('closes the suggestions when clicking outside the field', async () => {
+    const catan = await gameRepository.create({
+      name: 'Catan',
+      type: 'competitive',
+    });
+    await playerRepository.create({ name: 'Léa' });
+
+    const user = userEvent.setup();
+    renderForm(createScreen(catan.id));
+    await screen.findByText('Nouvelle partie');
+
+    await user.click(screen.getByLabelText('Ajouter un joueur'));
+    expect(
+      await screen.findByRole('option', { name: /Léa/ }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByText('Nouvelle partie')); // outside the field
+    expect(
+      screen.queryByRole('option', { name: /Léa/ }),
+    ).not.toBeInTheDocument();
+  });
+});
