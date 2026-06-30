@@ -203,6 +203,11 @@ export function createPlayRepository(db: LudoboxDB = defaultDb) {
     return db.plays.where('gameId').equals(gameId).toArray();
   }
 
+  /** Every play, all games. Bulk read for read-time derivations (e.g. recency). */
+  function listAll(): Promise<Play[]> {
+    return db.plays.toArray();
+  }
+
   /**
    * Play count per game id, computed at read time (the project invariant: counts
    * are never stored). Games with no play are simply absent from the map.
@@ -223,7 +228,7 @@ export function createPlayRepository(db: LudoboxDB = defaultDb) {
     });
   }
 
-  return { create, update, get, listByGame, countByGame, remove };
+  return { create, update, get, listByGame, listAll, countByGame, remove };
 }
 
 export const playRepository = createPlayRepository();

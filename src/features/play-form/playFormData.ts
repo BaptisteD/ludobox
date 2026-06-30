@@ -21,6 +21,7 @@ import {
   type DraftParticipant,
   type PlayDraftState,
 } from './playDraft';
+import { computeRecency } from './recentSuggestions';
 
 export type PlayFormScreen =
   | { mode: 'create'; gameId: string }
@@ -30,6 +31,8 @@ export interface LoadedPlayForm {
   game: Game;
   activePlayers: Player[];
   initial: PlayDraftState;
+  gameRecentPlayerIds: string[];
+  globalRecentPlayerIds: string[];
 }
 
 export interface PlayFormDeps {
@@ -37,9 +40,9 @@ export interface PlayFormDeps {
   players: Pick<typeof playerRepository, 'getAll' | 'getActive'>;
   plays: Pick<
     typeof playRepository,
-    'get' | 'listByGame' | 'create' | 'update'
+    'get' | 'listByGame' | 'listAll' | 'create' | 'update'
   >;
-  participations: Pick<typeof participationRepository, 'listByPlay'>;
+  participations: Pick<typeof participationRepository, 'listByPlay' | 'getAll'>;
 }
 
 const defaultDeps: PlayFormDeps = {
@@ -56,19 +59,31 @@ export async function loadPlayForm(
   if (screen.mode === 'create') {
     const game = await deps.games.get(screen.gameId);
     if (!game) return null;
-    const activePlayers = await deps.players.getActive();
-    return { game, activePlayers, initial: emptyDraft(game.type, new Date()) };
+    const [activePlayers, allPlays, allParts] = await Promise.all([
+      deps.players.getActive(),
+      deps.plays.listAll(),
+      deps.participations.getAll(),
+    ]);
+    return {
+      game,
+      activePlayers,
+      initial: emptyDraft(game.type, new Date()),
+      ...computeRecency(allPlays, allParts, game.id),
+    };
   }
 
   const play = await deps.plays.get(screen.playId);
   if (!play) return null;
   const game = await deps.games.get(play.gameId);
   if (!game) return null;
-  const [parts, allPlayers, activePlayers] = await Promise.all([
-    deps.participations.listByPlay(play.id),
-    deps.players.getAll(),
-    deps.players.getActive(),
-  ]);
+  const [parts, allPlayers, activePlayers, allPlays, allParts] =
+    await Promise.all([
+      deps.participations.listByPlay(play.id),
+      deps.players.getAll(),
+      deps.players.getActive(),
+      deps.plays.listAll(),
+      deps.participations.getAll(),
+    ]);
   const nameById = new Map(allPlayers.map((p) => [p.id, p.name]));
 
   const initial: PlayDraftState = {
@@ -88,7 +103,12 @@ export async function loadPlayForm(
       };
     }),
   };
-  return { game, activePlayers, initial };
+  return {
+    game,
+    activePlayers,
+    initial,
+    ...computeRecency(allPlays, allParts, game.id),
+  };
 }
 
 export type SavePlayContext =

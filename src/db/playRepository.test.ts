@@ -302,3 +302,22 @@ describe('playRepository.update', () => {
     ).rejects.toMatchObject({ code: 'COOP_RESULT_ON_COMPETITIVE' });
   });
 });
+
+describe('playRepository.listAll', () => {
+  it('returns every play across all games', async () => {
+    const a = await competitiveGame();
+    const b = await games.create({ name: 'Risk', type: 'competitive' });
+    await plays.create({
+      gameId: a.id,
+      participations: [{ playerId: 'p1', isWinner: true, score: 1 }],
+    });
+    await plays.create({
+      gameId: b.id,
+      participations: [{ playerId: 'p2', isWinner: true, score: 2 }],
+    });
+
+    const all = await plays.listAll();
+    expect(all).toHaveLength(2);
+    expect(all.map((p) => p.gameId).sort()).toEqual([a.id, b.id].sort());
+  });
+});

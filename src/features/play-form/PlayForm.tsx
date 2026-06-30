@@ -54,6 +54,7 @@ import {
   type SavePlayContext,
 } from './playFormData';
 import { playFormErrorMessage } from './playFormMessages';
+import { buildRecentSuggestions } from './recentSuggestions';
 import styles from './PlayForm.module.css';
 
 export interface PlayFormProps {
@@ -90,6 +91,8 @@ export function PlayForm({ screen }: PlayFormProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [abandonOpen, setAbandonOpen] = useState(false);
+  const [playerSuggestOpen, setPlayerSuggestOpen] = useState(false);
+  const addPlayerRef = useRef<HTMLDivElement>(null);
 
   const isEdit = screen.mode === 'edit';
   const loadScreen: PlayFormScreen =
@@ -126,6 +129,29 @@ export function PlayForm({ screen }: PlayFormProps) {
       }),
     [registerBackGuard],
   );
+
+  // Close the player suggestions on an outside pointer-down or Escape. Driven by
+  // state (not blur) to avoid the blur/click race and mobile keyboard flicker.
+  useEffect(() => {
+    if (!playerSuggestOpen) return;
+    function onPointerDown(e: PointerEvent) {
+      if (
+        addPlayerRef.current &&
+        !addPlayerRef.current.contains(e.target as Node)
+      ) {
+        setPlayerSuggestOpen(false);
+      }
+    }
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape' || e.key === 'Tab') setPlayerSuggestOpen(false);
+    }
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [playerSuggestOpen]);
 
   function leave() {
     leavingRef.current = true;
@@ -183,6 +209,14 @@ export function PlayForm({ screen }: PlayFormProps) {
     trimmedQuery.length > 0 &&
     !activeMatch &&
     !addedNames.has(normalizeName(trimmedQuery));
+
+  const recentSuggestions = buildRecentSuggestions({
+    gameRecentPlayerIds: loaded.gameRecentPlayerIds,
+    globalRecentPlayerIds: loaded.globalRecentPlayerIds,
+    activePlayers: loaded.activePlayers,
+    addedIds,
+  });
+  const suggestions = trimmedQuery ? candidates : recentSuggestions;
 
   function addExisting(player: AutocompletePlayer) {
     dispatch({
@@ -372,15 +406,19 @@ export function PlayForm({ screen }: PlayFormProps) {
             ))}
           </ul>
 
-          <div className={styles.addPlayer}>
+          <div className={styles.addPlayer} ref={addPlayerRef}>
             <AddPlayerField
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onFocus={() => setPlayerSuggestOpen(true)}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setPlayerSuggestOpen(true);
+              }}
             />
-            {trimmedQuery.length > 0 ? (
+            {playerSuggestOpen && (suggestions.length > 0 || canCreate) ? (
               <Autocomplete
                 query={query}
-                players={candidates}
+                players={suggestions}
                 onSelect={addExisting}
                 onCreate={canCreate ? addNew : undefined}
               />
