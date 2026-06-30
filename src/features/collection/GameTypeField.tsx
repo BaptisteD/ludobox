@@ -23,7 +23,12 @@ const OPTIONS: {
   tag: TagType;
   Icon: typeof Trophy;
 }[] = [
-  { value: 'competitive', label: 'Compétitif', tag: 'competitif', Icon: Trophy },
+  {
+    value: 'competitive',
+    label: 'Compétitif',
+    tag: 'competitif',
+    Icon: Trophy,
+  },
   { value: 'cooperative', label: 'Coopératif', tag: 'cooperatif', Icon: Users },
 ];
 
