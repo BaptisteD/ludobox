@@ -19,3 +19,6 @@ test-results
 !.vscode/extensions.json
 .idea
 .vercel
+
+# Brainstorm mockups (superpowers visual companion)
+.superpowers
