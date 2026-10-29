@@ -52,7 +52,8 @@ Le produit reste un journal personnel, simple, où l'on ajoute un jeu et consign
 ### 4.1 Emplacement : une icône en haut de la Collection **[Baptiste]**
 
 - Une **icône ronde** (44 px, surface blanche, contour encre 2 px, ombre douce `2px 2px 0`, glyphe engrenage) à droite du titre « Collection », dans l'en-tête de premier niveau. Elle ouvre l'écran **Sauvegarde**. Elle n'apparaît **que** sur la Collection, pas sur Joueurs **[rédacteur]**.
-- Quand le **rappel** est actif (règle §4.5) : un **point coral** sur l'icône, et une **ligne de rappel** sous le bouton « Ajouter un jeu », au-dessus de la liste : bloc crème-rehaussé (`--bg-cream-raised`), contour encre 2 px, rayon 16, un disque coral avec glyphe, un titre Baloo (« Dernière sauvegarde il y a 34 jours » ou « Aucune sauvegarde pour l'instant »), une sous-ligne Hanken (« 12 parties ajoutées depuis. » ou « 40 parties ne vivent que sur ce téléphone. ») et l'intitulé « SAUVEGARDER » à droite. **Tout le bloc est un seul bouton** qui ouvre l'écran Sauvegarde **[rédacteur]** (un tap de plus que lancer le partage directement, mais un seul comportement à expliquer et le retour d'état se fait au bon endroit).
+- Quand le **rappel** est actif (règle §4.5) : un **point coral** sur l'icône, et une **ligne de rappel** sous le bouton « Ajouter un jeu », au-dessus de la liste : bloc crème-rehaussé (`--bg-cream-raised`), contour encre 2 px, rayon 16, un disque coral avec glyphe, un titre Baloo (« Dernière sauvegarde il y a 34 jours » ou « Aucune sauvegarde pour l'instant »), une sous-ligne Hanken (« 12 parties ajoutées depuis. » ou « 40 parties ne vivent que sur ce téléphone. »), l'intitulé « SAUVEGARDER » et, tout à droite, une **croix « Me le rappeler plus tard »** (cible 44 px). Même anatomie que le bandeau « Nouvelle version disponible » de la spec PWA : texte, action, croix.
+- Le bloc porte **deux commandes** : la zone principale (disque, textes, « SAUVEGARDER ») est un bouton qui ouvre l'écran Sauvegarde **[rédacteur]** (un tap de plus que lancer le partage directement, mais un seul comportement à expliquer et le retour d'état se fait au bon endroit) ; la croix **reporte le rappel** **[Baptiste]** : le bloc disparaît pour **7 jours** **[rédacteur]**, puis revient si la situation n'a pas changé. Le **point coral sur l'icône reste** pendant le report **[rédacteur]** : on ferme le rappel, pas la vérité, et il reste un chemin silencieux vers l'écran.
 - Le rappel ne pousse jamais le bouton « Ajouter un jeu » plus bas : il se glisse **sous** lui.
 - Le reste du temps, la Collection est **inchangée**.
 
@@ -104,7 +105,8 @@ Les totaux (« Dans l'app aujourd'hui : 5 jeux · 12 joueurs · 40 parties », e
 - **Parties pas encore à l'abri (N)** : parties dont la date de création (`Play.createdAt`) est **postérieure** à la dernière sauvegarde ; toutes les parties si aucune sauvegarde n'a jamais été faite. Compté à la lecture.
 - **Limites acceptées, documentées** : les modifications ou suppressions faites après la sauvegarde ne comptent pas ; les **jeux et joueurs ajoutés** après la sauvegarde non plus (`Game` et `Player` n'ont pas d'horodatage de création, et on n'en ajoute pas dans ce chantier). Les parties sont la valeur du journal ; si cette limite se révèle gênante à l'usage, la correction sera d'ajouter un `createdAt` aux jeux et joueurs **[rédacteur]**.
 - **Le rappel est actif** sur la Collection (point coral + ligne) quand **N ≥ 1 et** (aucune sauvegarde **ou** dernière sauvegarde datant de **plus de 14 jours**).
-- Il disparaît dès qu'une sauvegarde aboutit. Il ne se « ferme » pas à la main **[rédacteur]** : un rappel qu'on peut masquer sans agir redevient une perte de données en puissance.
+- Il disparaît dès qu'une sauvegarde aboutit.
+- **Report (« Me le rappeler plus tard ») [Baptiste]** : la croix du bloc pose `reminderSnoozedUntil = maintenant + 7 jours` **[rédacteur]**. Tant que cette date n'est pas passée, le **bloc** est masqué ; le **point** sur l'icône, lui, suit la règle normale (il reste). Passée cette date, le bloc revient si la règle est toujours vraie. Une sauvegarde réussie efface le report. Le report ne se cumule pas (une nouvelle croix repousse simplement de 7 jours).
 
 ### 4.6 Nouveau téléphone **[Baptiste]**
 
@@ -153,10 +155,10 @@ On **refuse** plutôt que de réparer (pas de suppression silencieuse d'orphelin
 
 ### 5.3 Écriture et date de dernière sauvegarde
 
-- Nouvelle table Dexie **`settings`** (clé/valeur, `key` en clé primaire), schéma **version 2** (ajout additif : Dexie conserve les données existantes). Une seule clé pour ce chantier : `lastBackupAt` (ISO). Une clé absente = jamais sauvegardé.
+- Nouvelle table Dexie **`settings`** (clé/valeur, `key` en clé primaire), schéma **version 2** (ajout additif : Dexie conserve les données existantes). Deux clés pour ce chantier : `lastBackupAt` (ISO ; absente = jamais sauvegardé) et `reminderSnoozedUntil` (ISO ; absente = pas de report). Ni l'une ni l'autre ne part dans le fichier de sauvegarde.
 - **Restauration** = une transaction `rw` sur les quatre tables + `settings` : vider les quatre tables, `bulkAdd` les quatre tableaux du fichier, puis poser `lastBackupAt = backup.exportedAt` (tout ce qui est dans l'app est, par construction, dans ce fichier).
 - **Sauvegarde réussie** = `lastBackupAt = exportedAt` du fichier qu'on vient de produire.
-- Lecture pour l'écran et le rappel : un read-model `loadBackupStatus()` (dépendances injectables, comme `gameData`/`playersData`) qui renvoie `lastBackupAt`, `N`, les trois totaux (joueurs **tous statuts confondus**, via `playerRepository.getAll`), l'état d'écran (tableau §4.2) via une fonction pure, et le booléen « rappel actif » via une fonction **pure** `backupReminder({ lastBackupAt, unsavedCount, now })`. La Collection le relit à chaque `focusNonce` (recompute-on-read), comme ses compteurs.
+- Lecture pour l'écran et le rappel : un read-model `loadBackupStatus()` (dépendances injectables, comme `gameData`/`playersData`) qui renvoie `lastBackupAt`, `N`, les trois totaux (joueurs **tous statuts confondus**, via `playerRepository.getAll`), l'état d'écran (tableau §4.2) via une fonction pure, et le rappel via une fonction **pure** `backupReminder({ lastBackupAt, unsavedCount, snoozedUntil, now }) → { dot: boolean, callout: boolean }` (`dot` = règle de base ; `callout` = règle de base **et** pas de report en cours). La Collection le relit à chaque `focusNonce` (recompute-on-read), comme ses compteurs ; la croix écrit le report puis déclenche un rechargement local.
 
 ### 5.4 Partage et repli
 
@@ -180,7 +182,7 @@ On **refuse** plutôt que de réparer (pas de suppression silencieuse d'orphelin
 À ajouter au kit (`src/ui/`, présentiels, tokens uniquement, testés isolément, exposés dans la `Gallery`) ; noms indicatifs, le bâtisseur tranche :
 
 - **Bouton d'en-tête rond** (icône 44 px, blanc, contour 2 px, ombre `--shadow-soft`, option `badge` pour le point coral). Première action placée dans un en-tête de premier niveau : `ScreenHeader` gagne un emplacement `trailing`.
-- **Bloc de rappel** (callout crème-rehaussé) : disque coral + titre Baloo + sous-ligne + intitulé d'action ; rendu comme un seul `<button>`.
+- **Bloc de rappel** (callout crème-rehaussé) : disque coral + titre Baloo + sous-ligne + intitulé d'action, rendus comme un `<button>` principal, plus un **second `<button>` croix** (44 px, glyphe `Cross` existant, `aria-label` « Me le rappeler plus tard ») à droite. Même anatomie que l'`UpdateBanner` de la spec PWA ; si l'`UpdateBanner` est construit en premier, partager la coquille.
 - **Pastille d'état** : pilule icône + texte, tons `teal` / `coral` (généralisation de `ResultChip` ou composant frère).
 - **Compteurs** : rangée de 2 à 3 compteurs séparés par un trait d'encre (généralisation de `StatSummary`, ou composant frère `Counters` si généraliser coûte plus qu'il ne rapporte).
 - **Bouton secondaire** : surface blanche, contour encre 2 px, rayon 16, Baloo 16, sans ombre, ≥ 52 px. Premier bouton secondaire plein du kit ; il ne doit **pas** ressembler au CTA dormant (contour encre franc, texte encre, surface blanche, là où le dormant est putty + contour faint).
@@ -192,7 +194,7 @@ On **refuse** plutôt que de réparer (pas de suppression silencieuse d'orphelin
 ## 7. Textes (français, ton de l'app)
 
 - Icône : `aria-label` « Sauvegarde » ; avec rappel : « Sauvegarde — 12 parties pas encore à l'abri ».
-- Bloc de rappel : « Dernière sauvegarde il y a 34 jours » / « Aucune sauvegarde pour l'instant » · « 12 parties ajoutées depuis. » / « 40 parties ne vivent que sur ce téléphone. » · « SAUVEGARDER ».
+- Bloc de rappel : « Dernière sauvegarde il y a 34 jours » / « Aucune sauvegarde pour l'instant » · « 12 parties ajoutées depuis. » / « 40 parties ne vivent que sur ce téléphone. » · « SAUVEGARDER » · croix `aria-label` « Me le rappeler plus tard ».
 - Écran : titre « Sauvegarde » · « DERNIÈRE SAUVEGARDE » · « Jamais » · « Rien à mettre à l'abri pour l'instant » · « Tes jeux et joueurs ne vivent que sur ce téléphone » · « 40 parties ne vivent que sur ce téléphone » · « Sauvegarder maintenant » · « Restaurer depuis un fichier… » · aides de §4.2 · « Dans l'app aujourd'hui : 5 jeux · 12 joueurs · 40 parties » · pastilles « Pas encore à l'abri » / « 12 parties pas encore à l'abri » / « Tout est à l'abri ».
 - Feuille : « Restaurer cette sauvegarde ? » · « Sauvegarde du 25 septembre 2026 » · « JEUX / JOUEURS / PARTIES » · « Tout ce qui est dans l'app aujourd'hui sera remplacé par ce contenu. » · « Restaurer » · « Annuler ».
 - Erreurs : « Ce fichier n'est pas une sauvegarde Ludobox. » · « Cette sauvegarde est incomplète ou abîmée. » · « Cette sauvegarde vient d'une version plus récente de Ludobox. »
@@ -222,7 +224,7 @@ Chaque étape suit le rituel du projet : build → recette (tests + checklist) �
 **Unitaires (Vitest)**
 
 - `serializeBackup` / `parseBackup` : aller-retour exact (dates comprises), chaque code d'erreur (format, version, champs manquants, types, références cassées, doublons d'id).
-- `backupReminder` : jamais sauvegardé + N ≥ 1 → actif ; N = 0 → inactif ; 13 jours → inactif ; 15 jours → actif ; bornes.
+- `backupReminder` : jamais sauvegardé + N ≥ 1 → actif ; N = 0 → inactif ; 13 jours → inactif ; 15 jours → actif ; bornes. Report : `callout` faux et `dot` vrai pendant les 7 jours, `callout` de retour après ; report ignoré quand la règle de base est fausse ; sauvegarde réussie → report effacé.
 - Comptage de N : `createdAt` strictement postérieur à `lastBackupAt` ; toutes les parties si jamais sauvegardé.
 - `backupRepository.restoreAll` sur fake-indexeddb : remplace tout (ce qui existait disparaît), atomique (un fichier invalide à l'écriture ne laisse pas d'état intermédiaire), pose `lastBackupAt = exportedAt`. Migration de schéma v1 → v2 conserve les données.
 - Formats de date relatifs/absolus.
@@ -232,7 +234,7 @@ Chaque étape suit le rituel du projet : build → recette (tests + checklist) �
 
 - Export : clic « Sauvegarder maintenant » → événement `download`, nom `ludobox-sauvegarde-AAAA-MM-JJ.json`, contenu JSON conforme aux fixtures seedées (`window.__ludobox`). La config Playwright émule un mobile sur Chromium desktop, qui peut exposer `navigator.share` : prévoir une **couture de test** (par exemple via le seam dev `window.__ludobox`) pour forcer le repli téléchargement en e2e.
 - Import : `setInputFiles` d'un fichier valide → feuille avec les bons compteurs → « Restaurer » → Collection affichant les données du fichier ; fichier invalide → message, rien n'a changé.
-- Rappel : seed de parties sans sauvegarde → point + bloc visibles ; après export → disparus.
+- Rappel : seed de parties sans sauvegarde → point + bloc visibles ; croix « Me le rappeler plus tard » → bloc disparu, point toujours là ; après export → les deux disparus.
 - a11y : `expectNoSeriousA11yViolations` sur l'écran Sauvegarde et sur la Collection avec rappel.
 
 **Recette manuelle (checklist de sortie)**
