@@ -10,3 +10,6 @@ public/*.png
 
 # Brainstorm mockups: hand-written HTML fragments kept as design references, not code.
 docs/superpowers/mockups/
+
+# Local cache of the impeccable design plugin (excluded locally, so Prettier would otherwise pick it up).
+.impeccable/
