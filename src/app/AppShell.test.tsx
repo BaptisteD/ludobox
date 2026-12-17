@@ -194,3 +194,10 @@ describe('AppShell — play-form journey', () => {
     ).toHaveTextContent('Léa');
   });
 });
+
+describe('AppShell — backup screen', () => {
+  // Activated in Task 14, once the Collection header carries the backup icon.
+  it.todo(
+    'opens Sauvegarde from the Collection header icon, hides the bottom bar, pops back',
+  );
+});

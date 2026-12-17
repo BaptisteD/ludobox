@@ -10,6 +10,7 @@ import { bottomBarVisible, isFirstLevel } from './navigation/navReducer';
 import { useNavigation } from './navigation/useNavigation';
 import type { Screen } from './navigation/types';
 import { CollectionScreen, GameForm } from '@/features/collection';
+import { BackupScreen } from '@/features/backup';
 import { GameDetail } from '@/features/game';
 import { PlayerDetail, PlayersScreen } from '@/features/players';
 import { PlayForm } from '@/features/play-form';
@@ -25,6 +26,8 @@ function renderDetail(screen: Screen) {
       return <GameForm mode={screen.mode} gameId={screen.gameId} />;
     case 'player-detail':
       return <PlayerDetail playerId={screen.id} />;
+    case 'backup':
+      return <BackupScreen />;
     case 'play-form':
       return <PlayForm screen={screen} />;
     case 'placeholder-detail':

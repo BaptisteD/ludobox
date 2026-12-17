@@ -31,6 +31,7 @@ export type Screen =
       depth: number;
     }
   | { kind: 'player-detail'; id: string; depth: number }
+  | { kind: 'backup'; id: 'backup'; depth: number }
   | {
       kind: 'play-form';
       mode: 'create';
