@@ -35,7 +35,9 @@ npx playwright install chromium   # navigateur pour les tests E2E
 ## PWA & hors-ligne
 
 Ludobox est une PWA installable qui fonctionne **entièrement hors-ligne** (données en
-IndexedDB, shell + polices précachés par le service worker).
+IndexedDB, shell + polices précachés par le service worker). Les mises à jour sont
+volontaires : un bandeau « Nouvelle version disponible » propose « Recharger » ; l'app
+ne se recharge jamais d'elle-même.
 
 ```bash
 npm run build      # build de production + service worker (Workbox)
@@ -49,6 +51,17 @@ Pour vérifier l'installabilité et le hors-ligne :
 3. Couper le réseau (DevTools → Network → Offline) puis recharger : l'app démarre, navigue,
    lit et écrit. La navigation profonde retombe sur le shell (`navigateFallback`).
 
+## Sauvegarde & restauration
+
+Les données vivent uniquement sur l'appareil ; la sauvegarde les met à l'abri dans un fichier.
+
+- **Où :** l'icône de sauvegarde en haut de la Collection ouvre l'écran Sauvegarde.
+- **Fichier :** `ludobox-sauvegarde-AAAA-MM-JJ.json`, partagé ou enregistré selon l'appareil.
+- **Restauration :** « Restaurer depuis un fichier » **remplace complètement** les données de l'app
+  par celles du fichier, après confirmation.
+- **Rappel :** si des parties ne sont pas à l'abri et que la dernière sauvegarde date de plus de 14 jours (ou n'existe pas), un bloc s'affiche en haut de
+  la Collection ; « Me le rappeler plus tard » le masque pendant 7 jours.
+
 ## Conventions de dossiers
 
 Alias d'import **`@/`** → `src/` (configuré dans `vite.config.ts` et
@@ -60,6 +73,7 @@ src/
   domain/     Logique métier pure (entités, règles, stats calculées à la lecture)
   db/         Persistance Dexie / IndexedDB
   features/   Écrans et fonctionnalités (collection, joueurs, fiches…)
+    backup/   Sauvegarde & restauration (écran, rappel, export/import)
   ui/         Composants UI réutilisables (design system)
   styles/     tokens.css (source unique des tokens), fonts.css, global.css
   assets/     Polices self-host (woff2) et médias
