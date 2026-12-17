@@ -196,8 +196,20 @@ describe('AppShell — play-form journey', () => {
 });
 
 describe('AppShell — backup screen', () => {
-  // Activated in Task 14, once the Collection header carries the backup icon.
-  it.todo(
-    'opens Sauvegarde from the Collection header icon, hides the bottom bar, pops back',
-  );
+  it('opens Sauvegarde from the Collection header icon, hides the bottom bar, pops back', async () => {
+    const user = userEvent.setup();
+    renderShell();
+
+    await user.click(await screen.findByRole('button', { name: 'Sauvegarde' }));
+    expect(
+      await screen.findByRole('heading', { name: 'Sauvegarde' }),
+    ).toBeInTheDocument();
+    expect(bottomBar()).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Retour' }));
+    await waitFor(() => expect(bottomBar()).toBeInTheDocument());
+    expect(
+      await screen.findByRole('button', { name: 'Sauvegarde' }),
+    ).toBeInTheDocument();
+  });
 });

@@ -100,3 +100,7 @@
   color: var(--ink-muted);
   max-width: 26ch;
 }
+
+.reminder {
+  margin-bottom: var(--space-2);
+}
