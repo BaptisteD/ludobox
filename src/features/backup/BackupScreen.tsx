@@ -18,6 +18,10 @@ import {
   Share,
   StatusChip,
 } from '@/ui';
+import {
+  BACKUP_LOAD_FAILED_MESSAGE,
+  BACKUP_MARK_FAILED_MESSAGE,
+} from './backupMessages';
 import { loadBackupStatus, type BackupStatus } from './backupData';
 import { backupScreenState } from './backupStatus';
 import {
@@ -44,15 +48,20 @@ export function BackupScreen({
   const [status, setStatus] = useState<BackupStatus | null>(null);
   const [snapshot, setSnapshot] = useState<BackupSnapshot | null>(null);
   const [reloadNonce, setReloadNonce] = useState(0);
+  const [error, setError] = useState<string | null>(null);
   const restoreRef = useRef<RestoreFlowHandle>(null);
 
   useEffect(() => {
     let cancelled = false;
-    void Promise.all([loadBackupStatus(), backupRepository.readAll()]).then(
+    Promise.all([loadBackupStatus(), backupRepository.readAll()]).then(
       ([nextStatus, nextSnapshot]) => {
         if (cancelled) return;
         setStatus(nextStatus);
         setSnapshot(nextSnapshot);
+        setError(null);
+      },
+      () => {
+        if (!cancelled) setError(BACKUP_LOAD_FAILED_MESSAGE);
       },
     );
     return () => {
@@ -69,7 +78,12 @@ export function BackupScreen({
     const file = buildBackupFile(snapshot, exportedAt);
     const result = await deliverBackup(file, transport);
     if (result !== 'cancelled') {
-      await backupRepository.markBackedUp(exportedAt);
+      try {
+        await backupRepository.markBackedUp(exportedAt);
+      } catch {
+        setError(BACKUP_MARK_FAILED_MESSAGE);
+        return;
+      }
       setReloadNonce((n) => n + 1);
     }
   }
@@ -77,6 +91,12 @@ export function BackupScreen({
   return (
     <div className={styles.screen}>
       <BackHeader title="Sauvegarde" onBack={pop} />
+      {error ? (
+        <p role="alert" className={styles.error}>
+          <Info size={18} />
+          {error}
+        </p>
+      ) : null}
       {view ? (
         <div className={styles.content}>
           <section className={styles.section}>

@@ -18,11 +18,16 @@ import { gameRepository } from '@/db/gameRepository';
 import { playRepository } from '@/db/playRepository';
 import { playerRepository } from '@/db/playerRepository';
 import { serializeBackup } from '@/domain/backupFile';
+import {
+  BACKUP_LOAD_FAILED_MESSAGE,
+  BACKUP_MARK_FAILED_MESSAGE,
+} from './backupMessages';
 import { backupFileName } from './backupDates';
 import { BackupScreen } from './BackupScreen';
 import type { BackupTransport } from './backupTransport';
 
 beforeEach(async () => {
+  vi.restoreAllMocks();
   await Promise.all(db.tables.map((t) => t.clear()));
 });
 afterEach(async () => {
@@ -177,5 +182,35 @@ describe('BackupScreen', () => {
     );
     await waitFor(() => expect(nav.resetToRoot).toHaveBeenCalledOnce());
     expect((await db.games.toArray()).map((g) => g.name)).toEqual(['Azul']);
+  });
+
+  it('a failed load shows an alert instead of a blank screen', async () => {
+    vi.spyOn(backupRepository, 'readAll').mockRejectedValueOnce(
+      new Error('idb'),
+    );
+    renderScreen();
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      BACKUP_LOAD_FAILED_MESSAGE,
+    );
+  });
+
+  it('a failure to record the date after delivery shows an alert', async () => {
+    await seed();
+    const user = userEvent.setup();
+    vi.spyOn(backupRepository, 'markBackedUp').mockRejectedValueOnce(
+      new Error('idb'),
+    );
+    const { transport } = renderScreen();
+    await screen.findByText('3 parties pas encore à l’abri');
+    await user.click(
+      screen.getByRole('button', { name: 'Sauvegarder maintenant' }),
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      BACKUP_MARK_FAILED_MESSAGE,
+    );
+    expect(transport.download).toHaveBeenCalledTimes(1);
+    expect(
+      screen.getByText('3 parties pas encore à l’abri'),
+    ).toBeInTheDocument();
   });
 });

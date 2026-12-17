@@ -61,3 +61,15 @@
 .footer {
   margin-top: auto;
 }
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0 var(--space-5);
+  font-family: var(--font-text);
+  font-weight: var(--weight-text-medium);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--coral);
+}

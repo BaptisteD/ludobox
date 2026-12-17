@@ -13,3 +13,9 @@ export function backupErrorMessage(code: BackupErrorCode): string {
 
 export const RESTORE_FAILED_MESSAGE =
   'La restauration n’a pas abouti. Rien n’a été modifié.';
+
+export const BACKUP_LOAD_FAILED_MESSAGE =
+  'Impossible de lire les données de l’app.';
+
+export const BACKUP_MARK_FAILED_MESSAGE =
+  'Le fichier a été créé, mais la date de sauvegarde n’a pas pu être enregistrée.';
