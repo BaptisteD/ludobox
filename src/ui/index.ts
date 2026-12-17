@@ -60,3 +60,7 @@ export { UpdateBanner, type UpdateBannerProps } from './UpdateBanner';
 export { StatusChip, type StatusChipProps } from './StatusChip';
 export { SecondaryButton, type SecondaryButtonProps } from './SecondaryButton';
 export { Counters, type CountersProps } from './Counters';
+export {
+  HeaderIconButton,
+  type HeaderIconButtonProps,
+} from './HeaderIconButton';

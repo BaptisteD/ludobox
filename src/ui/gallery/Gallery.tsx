@@ -10,11 +10,14 @@ import {
   Avatar,
   BottomSheet,
   Button,
+  CancelLink,
   Check,
   Counters,
   DateField,
   DiceMotif,
   FolderRestore,
+  Gear,
+  HeaderIconButton,
   HistoryRow,
   Info,
   InlineValidityHint,
@@ -246,6 +249,24 @@ export function Gallery() {
               { value: 12, label: 'Joueurs' },
               { value: 40, label: 'Parties' },
             ]}
+          />
+          <div>
+            <HeaderIconButton
+              label="Sauvegarde"
+              icon={<Gear size={22} />}
+              onClick={() => {}}
+            />{' '}
+            <HeaderIconButton
+              label="Sauvegarde — 12 parties pas encore à l’abri"
+              icon={<Gear size={22} />}
+              badge
+              onClick={() => {}}
+            />
+          </div>
+          <CancelLink
+            label="J’ai une sauvegarde à restaurer"
+            icon={<FolderRestore size={18} />}
+            onClick={() => {}}
           />
         </div>
       </Section>

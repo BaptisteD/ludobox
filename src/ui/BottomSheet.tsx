@@ -16,7 +16,8 @@ export interface BottomSheetProps {
   /** Glyph shown in the 64px coral disc (e.g. <Trash/>, <Undo/>). */
   icon: ReactNode;
   title: string;
-  body: string;
+  /** A string renders as a paragraph; any other node renders as-is. */
+  body: ReactNode;
   actionLabel: string;
   onAction: () => void;
   onCancel: () => void;
@@ -48,7 +49,11 @@ export function BottomSheet({
           {icon}
         </IconDisc>
         <h2 className={styles.title}>{title}</h2>
-        <p className={styles.body}>{body}</p>
+        {typeof body === 'string' ? (
+          <p className={styles.body}>{body}</p>
+        ) : (
+          <div className={styles.rich}>{body}</div>
+        )}
         <Button label={actionLabel} onClick={onAction} />
         <button type="button" className={styles.cancel} onClick={onCancel}>
           {cancelLabel}

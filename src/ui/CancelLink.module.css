@@ -2,6 +2,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: var(--space-2);
   min-height: 44px;
   border: none;
   background: none;
@@ -10,4 +11,8 @@
   font-size: 15px;
   color: var(--ink-muted);
   cursor: pointer;
+}
+
+.icon {
+  display: inline-flex;
 }

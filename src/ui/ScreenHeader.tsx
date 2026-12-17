@@ -4,17 +4,23 @@
  * Collection and Joueurs so the two stay visually identical. The subtitle is
  * omitted (pass `undefined`) in empty/loading states.
  */
+import type { ReactNode } from 'react';
 import styles from './ScreenHeader.module.css';
 
 export interface ScreenHeaderProps {
   title: string;
   subtitle?: string;
+  /** Optional slot at the right of the title (e.g. a HeaderIconButton). */
+  trailing?: ReactNode;
 }
 
-export function ScreenHeader({ title, subtitle }: ScreenHeaderProps) {
+export function ScreenHeader({ title, subtitle, trailing }: ScreenHeaderProps) {
   return (
     <header className={styles.head}>
-      <h1 className={styles.title}>{title}</h1>
+      <div className={styles.row}>
+        <h1 className={styles.title}>{title}</h1>
+        {trailing}
+      </div>
       {subtitle ? <p className={styles.subtitle}>{subtitle}</p> : null}
     </header>
   );
