@@ -32,8 +32,9 @@ afterEach(async () => {
 });
 
 describe('AppShell — shell & tabs', () => {
-  it('launches on Collection with the bottom bar showing both entries', () => {
+  it('launches on Collection with the bottom bar showing both entries', async () => {
     renderShell();
+    await screen.findByRole('button', { name: /^Sauvegarde/ });
     const bar = bottomBar();
     expect(bar).toBeInTheDocument();
     expect(within(bar!).getByText('Collection')).toBeInTheDocument();
