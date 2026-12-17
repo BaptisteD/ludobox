@@ -43,11 +43,7 @@ export function createBackupRepository(db: LudoboxDB = defaultDb) {
   function restoreAll({ exportedAt, data }: Backup): Promise<void> {
     return db.transaction(
       'rw',
-      db.games,
-      db.players,
-      db.plays,
-      db.participations,
-      db.settings,
+      [db.games, db.players, db.plays, db.participations, db.settings],
       async () => {
         await Promise.all([
           db.games.clear(),
