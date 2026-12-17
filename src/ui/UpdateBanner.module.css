@@ -1,0 +1,51 @@
+.banner {
+  composes: calloutBase from './styles/signature.module.css';
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  /* 62px = bottom-bar height excluding its bottom padding, which is
+     max(20px, safe-area). */
+  bottom: calc(
+    62px + max(var(--space-5), env(safe-area-inset-bottom)) + var(--space-3)
+  );
+  z-index: 90;
+  width: min(calc(100% - 2 * var(--space-5)), 350px);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+}
+
+.title {
+  flex: 1;
+  font-family: var(--font-display);
+  font-weight: var(--weight-display-extrabold);
+  font-size: 15px;
+  line-height: 1.2;
+  color: var(--ink-primary);
+}
+
+.reload {
+  composes: outlineThin from './styles/signature.module.css';
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-round);
+  background: var(--coral);
+  color: var(--on-dark-cream);
+  font-family: var(--font-display);
+  font-weight: var(--weight-display-extrabold);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.dismiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: none;
+  color: var(--ink-muted);
+  cursor: pointer;
+}

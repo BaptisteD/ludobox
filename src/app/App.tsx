@@ -9,6 +9,7 @@
 import { AppShell } from './AppShell';
 import { NavigationProvider } from './navigation/NavigationProvider';
 import { PlayCelebrationProvider } from './PlayCelebration';
+import { UpdatePrompt } from './UpdatePrompt';
 import { Gallery } from '@/ui/gallery/Gallery';
 
 export default function App() {
@@ -19,6 +20,7 @@ export default function App() {
     <NavigationProvider>
       <PlayCelebrationProvider>
         <AppShell />
+        <UpdatePrompt />
       </PlayCelebrationProvider>
     </NavigationProvider>
   );
