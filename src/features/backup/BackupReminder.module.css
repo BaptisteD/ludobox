@@ -1,0 +1,61 @@
+.callout {
+  composes: calloutBase from '@/ui/styles/signature.module.css';
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+}
+
+.main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  border: none;
+  background: none;
+  text-align: left;
+  padding: var(--space-1) 0;
+  cursor: pointer;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: var(--weight-display-extrabold);
+  font-size: 15px;
+  line-height: 1.1;
+  color: var(--ink-primary);
+}
+
+.subline {
+  font-family: var(--font-text);
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.action {
+  font-family: var(--font-text);
+  font-weight: var(--weight-text-extrabold);
+  font-size: 12px;
+  letter-spacing: var(--type-section-label-tracking);
+  text-transform: uppercase;
+  color: var(--ink-primary);
+}
+
+.close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: none;
+  color: var(--ink-muted);
+  cursor: pointer;
+}

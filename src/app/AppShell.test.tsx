@@ -32,8 +32,9 @@ afterEach(async () => {
 });
 
 describe('AppShell — shell & tabs', () => {
-  it('launches on Collection with the bottom bar showing both entries', () => {
+  it('launches on Collection with the bottom bar showing both entries', async () => {
     renderShell();
+    await screen.findByText('Aucun jeu pour l’instant');
     const bar = bottomBar();
     expect(bar).toBeInTheDocument();
     expect(within(bar!).getByText('Collection')).toBeInTheDocument();
@@ -192,5 +193,24 @@ describe('AppShell — play-form journey', () => {
     expect(
       await screen.findByTestId('history', undefined, { timeout: 5000 }),
     ).toHaveTextContent('Léa');
+  });
+});
+
+describe('AppShell — backup screen', () => {
+  it('opens Sauvegarde from the Collection header icon, hides the bottom bar, pops back', async () => {
+    const user = userEvent.setup();
+    renderShell();
+
+    await user.click(await screen.findByRole('button', { name: 'Sauvegarde' }));
+    expect(
+      await screen.findByRole('heading', { name: 'Sauvegarde' }),
+    ).toBeInTheDocument();
+    expect(bottomBar()).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Retour' }));
+    await waitFor(() => expect(bottomBar()).toBeInTheDocument());
+    expect(
+      await screen.findByRole('button', { name: 'Sauvegarde' }),
+    ).toBeInTheDocument();
   });
 });

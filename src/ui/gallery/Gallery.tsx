@@ -10,10 +10,16 @@ import {
   Avatar,
   BottomSheet,
   Button,
+  CancelLink,
   Check,
+  Counters,
   DateField,
   DiceMotif,
+  FolderRestore,
+  Gear,
+  HeaderIconButton,
   HistoryRow,
+  Info,
   InlineValidityHint,
   LeaderboardRow,
   NoteField,
@@ -23,8 +29,10 @@ import {
   RankBadge,
   RecordCard,
   ResultChip,
+  SecondaryButton,
   SegmentedResult,
   StatSummary,
+  StatusChip,
   SuccessRateCard,
   Tag,
   TextField,
@@ -213,6 +221,54 @@ export function Gallery() {
           onAction={() => setSheetOpen(false)}
           onCancel={() => setSheetOpen(false)}
         />
+      </Section>
+
+      <Section title="15 · Sauvegarde · chips / bouton secondaire / compteurs">
+        <div className={styles.stack}>
+          <div>
+            <StatusChip
+              tone="coral"
+              icon={<Info size={14} />}
+              label="12 parties pas encore à l’abri"
+            />
+          </div>
+          <div>
+            <StatusChip
+              tone="teal"
+              icon={<Check size={14} />}
+              label="Tout est à l’abri"
+            />
+          </div>
+          <SecondaryButton
+            label="Restaurer depuis un fichier…"
+            icon={<FolderRestore size={20} />}
+          />
+          <Counters
+            items={[
+              { value: 5, label: 'Jeux' },
+              { value: 12, label: 'Joueurs' },
+              { value: 40, label: 'Parties' },
+            ]}
+          />
+          <div>
+            <HeaderIconButton
+              label="Sauvegarde"
+              icon={<Gear size={22} />}
+              onClick={() => {}}
+            />{' '}
+            <HeaderIconButton
+              label="Sauvegarde — 12 parties pas encore à l’abri"
+              icon={<Gear size={22} />}
+              badge
+              onClick={() => {}}
+            />
+          </div>
+          <CancelLink
+            label="J’ai une sauvegarde à restaurer"
+            icon={<FolderRestore size={18} />}
+            onClick={() => {}}
+          />
+        </div>
       </Section>
     </div>
   );
