@@ -4,7 +4,8 @@ import { createBackupRepository } from './backupRepository';
 import { createGameRepository } from './gameRepository';
 import { createPlayRepository } from './playRepository';
 import { createPlayerRepository } from './playerRepository';
-import type { Backup } from '@/domain/backupFile';
+import { parseBackup, serializeBackup } from '@/domain/backupFile';
+import type { Backup, BackupSnapshot } from '@/domain/backupFile';
 
 let db: LudoboxDB;
 let backup: ReturnType<typeof createBackupRepository>;
@@ -110,6 +111,70 @@ describe('backupRepository.restoreAll', () => {
     expect((await db.games.toArray()).map((g) => g.name)).toEqual(['Catan']);
     expect(await backup.readAll()).toEqual(before);
     expect(await backup.getLastBackupAt()).toBeNull();
+  });
+});
+
+describe('backup round trip', () => {
+  it('data created through the repositories survives export, parse and restore', async () => {
+    const catan = await games.create({
+      name: 'Catan',
+      type: 'competitive',
+      minPlayers: 3,
+      maxPlayers: 4,
+      durationMin: 90,
+    });
+    const pandemic = await games.create({
+      name: 'Pandemic',
+      type: 'cooperative',
+    });
+    const alice = await players.create({ name: 'Alice' });
+    const bob = await players.create({ name: 'Bob' });
+    await players.archive(bob.id);
+    await plays.create({
+      gameId: catan.id,
+      playedAt: new Date('2026-09-12T19:30:00.000Z'),
+      participations: [
+        { playerId: alice.id, isWinner: true, score: 10 },
+        { playerId: bob.id, isWinner: false, score: null },
+      ],
+    });
+    await plays.create({
+      gameId: pandemic.id,
+      coopResult: 'success',
+      participations: [{ playerId: alice.id }, { playerId: bob.id }],
+    });
+    await plays.create({
+      gameId: catan.id,
+      note: 'Revanche samedi',
+      participations: [
+        { playerId: alice.id, isWinner: false },
+        { playerId: bob.id, isWinner: true },
+      ],
+    });
+
+    const original = await backup.readAll();
+    const parsed = parseBackup(serializeBackup(original, new Date()));
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+
+    const other = new LudoboxDB(`test-${crypto.randomUUID()}`);
+    try {
+      const otherBackup = createBackupRepository(other);
+      await otherBackup.restoreAll(parsed.backup);
+      const restored = await otherBackup.readAll();
+      const byId = <T extends { id: string }>(rows: T[]) =>
+        [...rows].sort((a, b) => a.id.localeCompare(b.id));
+      const normalize = (snap: BackupSnapshot): BackupSnapshot => ({
+        games: byId(snap.games),
+        players: byId(snap.players),
+        plays: byId(snap.plays),
+        participations: byId(snap.participations),
+      });
+      expect(normalize(restored)).toEqual(normalize(original));
+      expect(restored.plays[0]!.playedAt).toBeInstanceOf(Date);
+    } finally {
+      await other.delete();
+    }
   });
 });
 
