@@ -37,7 +37,7 @@ export async function deliverBackup(
     await transport.share(file);
     return 'shared';
   } catch (error) {
-    if (error instanceof DOMException && error.name === 'AbortError') {
+    if ((error as { name?: string } | null)?.name === 'AbortError') {
       return 'cancelled';
     }
     transport.download(file);

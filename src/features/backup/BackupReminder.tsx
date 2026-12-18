@@ -3,8 +3,7 @@
  * backup. Presentational: the copy comes from `reminderCopy`; whether to show
  * it and how the snooze is persisted are the caller's decisions.
  */
-import { IconDisc } from '@/ui/IconDisc';
-import { Cross, Share } from '@/ui/icons';
+import { Cross, IconDisc, Share } from '@/ui';
 import { reminderCopy } from './backupStatus';
 import styles from './BackupReminder.module.css';
 
