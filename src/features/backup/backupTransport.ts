@@ -47,6 +47,9 @@ export async function deliverBackup(
 
 let downloadOnly = false;
 
+/** Laisse au navigateur le temps de lire l'URL blob avant de la libérer. */
+const REVOKE_DELAY_MS = 1000;
+
 export function browserTransport(): BackupTransport {
   return {
     canShare: (file) =>
@@ -64,7 +67,9 @@ export function browserTransport(): BackupTransport {
       document.body.append(link);
       link.click();
       link.remove();
-      URL.revokeObjectURL(url);
+      // Révocation différée : Firefox lit l'URL blob après le clic, de façon
+      // asynchrone ; la révoquer sur le même tick fait échouer le téléchargement.
+      setTimeout(() => URL.revokeObjectURL(url), REVOKE_DELAY_MS);
     },
   };
 }

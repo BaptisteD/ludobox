@@ -127,7 +127,8 @@ describe('browserTransport', () => {
     });
   });
 
-  it('download clicks a temporary link then revokes the object URL', () => {
+  it('download clicks a temporary link then revokes the object URL later', () => {
+    vi.useFakeTimers();
     const createObjectURL = vi.fn(() => 'blob:ludobox');
     const revokeObjectURL = vi.fn();
     vi.stubGlobal('URL', { createObjectURL, revokeObjectURL });
@@ -141,7 +142,11 @@ describe('browserTransport', () => {
     browserTransport().download(file());
     expect(click).toHaveBeenCalledOnce();
     expect(document.querySelector('a[download]')).toBeNull();
+    // Not on the same tick: the browser still has to read the blob URL.
+    expect(revokeObjectURL).not.toHaveBeenCalled();
+    vi.runAllTimers();
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:ludobox');
+    vi.useRealTimers();
   });
 });
 
