@@ -19,6 +19,7 @@ import { playRepository } from '@/db/playRepository';
 import { playerRepository } from '@/db/playerRepository';
 import { serializeBackup } from '@/domain/backupFile';
 import {
+  BACKUP_DELIVERY_FAILED_MESSAGE,
   BACKUP_LOAD_FAILED_MESSAGE,
   BACKUP_MARK_FAILED_MESSAGE,
 } from './backupMessages';
@@ -212,5 +213,59 @@ describe('BackupScreen', () => {
     expect(
       screen.getByText('3 parties pas encore à l’abri'),
     ).toBeInTheDocument();
+  });
+
+  it('a rejected restore file shows its alert inside the « Restaurer » section', async () => {
+    renderScreen();
+    await screen.findByText('Jamais');
+    fireEvent.change(screen.getByTestId('restore-file-input'), {
+      target: {
+        files: [
+          new File(['{"hello":"world"}'], 'nope.json', {
+            type: 'application/json',
+          }),
+        ],
+      },
+    });
+    const section = (await screen.findByRole('alert')).closest('section');
+    expect(section).not.toBeNull();
+    expect(
+      within(section!).getByRole('button', {
+        name: 'Restaurer depuis un fichier…',
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it('two rapid taps on « Sauvegarder maintenant » deliver the file once', async () => {
+    await seed();
+    const { transport } = renderScreen();
+    const button = await screen.findByRole('button', {
+      name: 'Sauvegarder maintenant',
+    });
+    await screen.findByText('3 parties pas encore à l’abri');
+    fireEvent.click(button);
+    fireEvent.click(button);
+    expect(await screen.findByText('Tout est à l’abri')).toBeInTheDocument();
+    expect(transport.download).toHaveBeenCalledTimes(1);
+  });
+
+  it('a transport that throws shows an alert and records nothing', async () => {
+    await seed();
+    const user = userEvent.setup();
+    renderScreen(
+      makeTransport({
+        download: () => {
+          throw new Error('boom');
+        },
+      }),
+    );
+    await screen.findByText('3 parties pas encore à l’abri');
+    await user.click(
+      screen.getByRole('button', { name: 'Sauvegarder maintenant' }),
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      BACKUP_DELIVERY_FAILED_MESSAGE,
+    );
+    expect(await backupRepository.getLastBackupAt()).toBeNull();
   });
 });

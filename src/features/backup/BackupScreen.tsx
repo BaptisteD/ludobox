@@ -19,6 +19,7 @@ import {
   StatusChip,
 } from '@/ui';
 import {
+  BACKUP_DELIVERY_FAILED_MESSAGE,
   BACKUP_LOAD_FAILED_MESSAGE,
   BACKUP_MARK_FAILED_MESSAGE,
 } from './backupMessages';
@@ -29,6 +30,7 @@ import {
   buildBackupFile,
   deliverBackup,
   type BackupTransport,
+  type DeliveryResult,
 } from './backupTransport';
 import { RestoreFlow, type RestoreFlowHandle } from './RestoreFlow';
 import styles from './BackupScreen.module.css';
@@ -49,6 +51,7 @@ export function BackupScreen({
   const [snapshot, setSnapshot] = useState<BackupSnapshot | null>(null);
   const [reloadNonce, setReloadNonce] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
   const restoreRef = useRef<RestoreFlowHandle>(null);
 
   useEffect(() => {
@@ -73,18 +76,29 @@ export function BackupScreen({
 
   // No `await` before `deliverBackup`: the share sheet needs the tap's stack.
   async function save() {
-    if (!snapshot) return;
-    const exportedAt = now();
-    const file = buildBackupFile(snapshot, exportedAt);
-    const result = await deliverBackup(file, transport);
-    if (result !== 'cancelled') {
+    if (!snapshot || saving) return;
+    setSaving(true);
+    try {
+      const exportedAt = now();
+      let result: DeliveryResult;
       try {
-        await backupRepository.markBackedUp(exportedAt);
+        const file = buildBackupFile(snapshot, exportedAt);
+        result = await deliverBackup(file, transport);
       } catch {
-        setError(BACKUP_MARK_FAILED_MESSAGE);
+        setError(BACKUP_DELIVERY_FAILED_MESSAGE);
         return;
       }
-      setReloadNonce((n) => n + 1);
+      if (result !== 'cancelled') {
+        try {
+          await backupRepository.markBackedUp(exportedAt);
+        } catch {
+          setError(BACKUP_MARK_FAILED_MESSAGE);
+          return;
+        }
+        setReloadNonce((n) => n + 1);
+      }
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -122,7 +136,7 @@ export function BackupScreen({
             <Button
               label="Sauvegarder maintenant"
               icon={<Share />}
-              disabled={view.ctaDormant || snapshot === null}
+              disabled={view.ctaDormant || snapshot === null || saving}
               onClick={save}
             />
             <p className={styles.help}>
@@ -139,6 +153,7 @@ export function BackupScreen({
               icon={<FolderRestore size={20} />}
               onClick={() => restoreRef.current?.open()}
             />
+            <RestoreFlow ref={restoreRef} onRestored={resetToRoot} />
             <p className={styles.help}>
               Remplace tout le contenu de l’app par celui du fichier. Pour un
               nouveau téléphone, ou après une réinstallation.
@@ -148,7 +163,6 @@ export function BackupScreen({
           <p className={styles.footer}>{view.footer}</p>
         </div>
       ) : null}
-      <RestoreFlow ref={restoreRef} onRestored={resetToRoot} />
     </div>
   );
 }

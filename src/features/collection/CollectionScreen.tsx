@@ -135,6 +135,10 @@ export function CollectionScreen({
             label="J’ai une sauvegarde à restaurer"
             onClick={() => restoreRef.current?.open()}
           />
+          <RestoreFlow
+            ref={restoreRef}
+            onRestored={() => setReloadNonce((n) => n + 1)}
+          />
         </div>
       ) : (
         <>
@@ -191,11 +195,6 @@ export function CollectionScreen({
           </ul>
         </>
       )}
-
-      <RestoreFlow
-        ref={restoreRef}
-        onRestored={() => setReloadNonce((n) => n + 1)}
-      />
     </div>
   );
 }

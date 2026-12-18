@@ -116,7 +116,5 @@ export function reminderCopy(
 
 /** Accessible name of the header backup button; the count rides with the dot. */
 export function headerIconLabel(unsavedCount: number, dot: boolean): string {
-  return dot
-    ? `Sauvegarde — ${unsavedLabel(unsavedCount)}`
-    : 'Sauvegarde';
+  return dot ? `Sauvegarde — ${unsavedLabel(unsavedCount)}` : 'Sauvegarde';
 }

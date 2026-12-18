@@ -45,6 +45,7 @@ export function RestoreFlow({
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState<Backup | null>(null);
+  const busy = useRef(false);
 
   useImperativeHandle(ref, () => ({
     open: () => {
@@ -74,15 +75,19 @@ export function RestoreFlow({
   }
 
   async function confirm() {
-    if (!pending) return;
+    if (!pending || busy.current) return;
+    busy.current = true;
     try {
       await restore(pending);
-      setPending(null);
-      onRestored();
     } catch {
       setPending(null);
       setError(RESTORE_FAILED_MESSAGE);
+      return;
+    } finally {
+      busy.current = false;
     }
+    setPending(null);
+    onRestored();
   }
 
   return (

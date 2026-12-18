@@ -19,3 +19,6 @@ export const BACKUP_LOAD_FAILED_MESSAGE =
 
 export const BACKUP_MARK_FAILED_MESSAGE =
   'Le fichier a été créé, mais la date de sauvegarde n’a pas pu être enregistrée.';
+
+export const BACKUP_DELIVERY_FAILED_MESSAGE =
+  'Le fichier de sauvegarde n’a pas pu être créé.';

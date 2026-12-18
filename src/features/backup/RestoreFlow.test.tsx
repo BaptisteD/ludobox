@@ -1,6 +1,12 @@
 import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
   serializeBackup,
@@ -194,5 +200,19 @@ describe('RestoreFlow', () => {
       click.mock.invocationCallOrder[0],
     );
     valueSet.mockRestore();
+  });
+
+  it('two rapid taps on « Restaurer » restore once', async () => {
+    const restore = vi.fn(async () => {});
+    const { onRestored } = setup(restore);
+    pick(valid);
+    const dialog = await screen.findByRole('dialog');
+    const button = await within(dialog).findByRole('button', {
+      name: 'Restaurer',
+    });
+    fireEvent.click(button);
+    fireEvent.click(button);
+    await waitFor(() => expect(onRestored).toHaveBeenCalledTimes(1));
+    expect(restore).toHaveBeenCalledTimes(1);
   });
 });
