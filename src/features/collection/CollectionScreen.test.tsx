@@ -167,7 +167,10 @@ describe('CollectionScreen', () => {
       await backupRepository.markBackedUp(new Date());
       renderScreen();
       expect(
-        await screen.findByRole('button', { name: 'Sauvegarde' }),
+        await screen.findByRole('button', { name: /^Catan, / }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: 'Sauvegarde' }),
       ).toBeInTheDocument();
       expect(
         screen.queryByRole('button', { name: /Dernière sauvegarde/ }),

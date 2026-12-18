@@ -34,7 +34,7 @@ afterEach(async () => {
 describe('AppShell — shell & tabs', () => {
   it('launches on Collection with the bottom bar showing both entries', async () => {
     renderShell();
-    await screen.findByRole('button', { name: /^Sauvegarde/ });
+    await screen.findByText('Aucun jeu pour l’instant');
     const bar = bottomBar();
     expect(bar).toBeInTheDocument();
     expect(within(bar!).getByText('Collection')).toBeInTheDocument();
