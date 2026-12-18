@@ -14,6 +14,12 @@ async function ready(page: Page) {
 }
 
 /** Runs a seeding function in the page against the repo seam, then reloads. */
+/** The dev seam is installed after dynamic imports: wait for it post-reload. */
+async function forceDownload(page: Page) {
+  await page.waitForFunction(() => '__ludobox' in window);
+  await page.evaluate(() => window.__ludobox.backup.forceDownload());
+}
+
 async function seed<T>(page: Page, fn: string): Promise<T> {
   const result = (await page.evaluate(async (src) => {
     const run = new Function(`return (${src})(window.__ludobox)`);
@@ -69,7 +75,7 @@ test('export: « Sauvegarder maintenant » downloads a dated JSON with the seede
 }) => {
   await ready(page);
   await seed(page, SEED);
-  await page.evaluate(() => window.__ludobox.backup.forceDownload());
+  await forceDownload(page);
   await page.getByRole('button', { name: /^Sauvegarde/ }).click();
   const [download] = await Promise.all([
     page.waitForEvent('download'),
@@ -147,7 +153,7 @@ test('reminder: badge + callout when never backed up; snooze hides the callout o
   await expect(callout).toHaveCount(0);
   await expect(header).toHaveAccessibleName(/^Sauvegarde — /);
 
-  await page.evaluate(() => window.__ludobox.backup.forceDownload());
+  await forceDownload(page);
   await header.click();
   await Promise.all([
     page.waitForEvent('download'),
