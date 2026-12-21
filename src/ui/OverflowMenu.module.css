@@ -19,7 +19,7 @@
   text-align: left;
   font-family: var(--font-text);
   font-weight: var(--weight-text-bold);
-  font-size: 15px;
+  font-size: 0.9375rem;
   color: var(--ink-primary);
 }
 

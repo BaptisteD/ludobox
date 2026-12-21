@@ -218,3 +218,32 @@ describe('GameDetail — celebration toast', () => {
     expect(screen.getByText(/142 pts/)).toBeInTheDocument();
   });
 });
+
+describe('GameDetail — menu Options', () => {
+  it('reports the menu state on the trigger and closes on Escape with focus back on it', async () => {
+    const catan = await gameRepository.create({
+      name: 'Catan',
+      type: 'competitive',
+    });
+    const user = userEvent.setup();
+    renderDetail(catan);
+
+    const trigger = await screen.findByRole('button', {
+      name: 'Options du jeu',
+    });
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+
+    await user.click(trigger);
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await waitFor(() =>
+      expect(
+        screen.getByRole('menuitem', { name: 'Modifier le jeu' }),
+      ).toHaveFocus(),
+    );
+
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(trigger).toHaveFocus();
+  });
+});

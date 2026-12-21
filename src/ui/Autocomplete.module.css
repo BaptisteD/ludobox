@@ -30,7 +30,7 @@
 .name {
   font-family: var(--font-display);
   font-weight: var(--weight-display-bold);
-  font-size: 17px;
+  font-size: 1.0625rem;
   color: var(--ink-primary);
 }
 
@@ -50,4 +50,10 @@
   font-weight: var(--weight-text-medium);
   font-size: var(--type-body-size);
   color: var(--ink-muted);
+}
+
+/* Keyboard-active row (arrow keys): a 2px ink ring drawn inside the row, the
+   same ring language as the field focus outline. */
+.row[aria-selected='true'] {
+  box-shadow: inset 0 0 0 var(--outline-thin) var(--ink-primary);
 }

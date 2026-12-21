@@ -7,7 +7,7 @@
  * recomputed at read time. Tapping a history row to open the Fiche partie is a
  * Brique 7 dependency — rows are read-only for now.
  */
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   Avatar,
   avatarColorForName,
@@ -55,6 +55,7 @@ export function PlayerDetail({ playerId }: PlayerDetailProps) {
   const [renaming, setRenaming] = useState(false);
   const [renameName, setRenameName] = useState('');
   const [renameError, setRenameError] = useState<string | null>(null);
+  const optionsRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -110,10 +111,12 @@ export function PlayerDetail({ playerId }: PlayerDetailProps) {
             over — exactly one <h1> in either state. */}
         <BackHeader title={renaming ? name : ''} onBack={pop} />
         <button
+          ref={optionsRef}
           type="button"
           className={styles.options}
           aria-label="Options du joueur"
           aria-haspopup="menu"
+          aria-expanded={menuOpen}
           onClick={() => setMenuOpen((open) => !open)}
         >
           <span aria-hidden="true">⋮</span>
@@ -121,6 +124,8 @@ export function PlayerDetail({ playerId }: PlayerDetailProps) {
         {menuOpen ? (
           <OverflowMenu
             className={styles.menu}
+            onClose={() => setMenuOpen(false)}
+            triggerRef={optionsRef}
             items={[
               {
                 label: 'Renommer',
@@ -235,6 +240,7 @@ export function PlayerDetail({ playerId }: PlayerDetailProps) {
         actionLabel="Supprimer le joueur"
         onAction={confirmArchive}
         onCancel={() => setConfirmOpen(false)}
+        returnFocusRef={optionsRef}
       />
     </div>
   );

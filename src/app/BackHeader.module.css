@@ -1,8 +1,10 @@
+/* Installed on a notched phone (viewport-fit=cover), the status bar overlaps
+   the top: keep the nav row below it. */
 .header {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-5) 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--space-3)) var(--space-5) 0;
 }
 
 .nav {
@@ -34,7 +36,7 @@
 .title {
   font-family: var(--font-display);
   font-weight: var(--weight-display-extrabold);
-  font-size: 28px;
+  font-size: 1.75rem;
   letter-spacing: -0.01em;
   line-height: 1.04;
   color: var(--ink-primary);

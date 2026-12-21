@@ -135,7 +135,7 @@ describe('PlayForm — competitive create', () => {
     await user.type(screen.getByLabelText('Ajouter un joueur'), 'Nina');
     // The Autocomplete create row renders as a button (not role="option")
     await user.click(
-      await screen.findByRole('button', { name: /Créer .*Nina/ }),
+      await screen.findByRole('option', { name: /Créer .*Nina/ }),
     );
     await user.click(screen.getByRole('switch', { name: /Nina a gagné/ }));
     await user.click(
@@ -437,5 +437,106 @@ describe('PlayForm — suggestions récentes', () => {
     expect(
       screen.queryByRole('option', { name: /Léa/ }),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe('PlayForm — ajout de joueur au clavier', () => {
+  async function setup() {
+    const catan = await gameRepository.create({
+      name: 'Catan',
+      type: 'competitive',
+    });
+    await playerRepository.create({ name: 'Léa' });
+    await playerRepository.create({ name: 'Tom' });
+    const user = userEvent.setup();
+    renderForm(createScreen(catan.id));
+    await screen.findByText('Nouvelle partie');
+    return { user, field: screen.getByLabelText('Ajouter un joueur') };
+  }
+
+  it('exposes the field as a combobox wired to the suggestion listbox', async () => {
+    const { user, field } = await setup();
+
+    expect(field).toHaveAttribute('role', 'combobox');
+    expect(field).toHaveAttribute('aria-expanded', 'false');
+
+    await user.click(field);
+    const listbox = await screen.findByRole('listbox', {
+      name: 'Joueurs suggérés',
+    });
+    expect(field).toHaveAttribute('aria-expanded', 'true');
+    expect(field).toHaveAttribute('aria-controls', listbox.id);
+    expect(field).not.toHaveAttribute('aria-activedescendant');
+  });
+
+  it('Enter adds the first match of what was typed', async () => {
+    const { user, field } = await setup();
+
+    await user.type(field, 'Lé');
+    await screen.findByRole('option', { name: /Léa/ });
+    await user.keyboard('{Enter}');
+
+    expect(screen.getByLabelText('Score de Léa')).toBeInTheDocument();
+    expect(field).toHaveValue('');
+  });
+
+  it('Enter creates the typed name on the fly when nothing matches', async () => {
+    const { user, field } = await setup();
+
+    await user.type(field, 'Zoé');
+    await screen.findByRole('option', { name: /Créer « Zoé »/ });
+    await user.keyboard('{Enter}');
+
+    expect(screen.getByLabelText('Score de Zoé')).toBeInTheDocument();
+    expect(field).toHaveValue('');
+  });
+
+  it('ArrowDown/ArrowUp move the active option and Enter picks it', async () => {
+    const { user, field } = await setup();
+
+    await user.click(field);
+    const options = await screen.findAllByRole('option');
+    expect(options).toHaveLength(2);
+    expect(options[0]).toBe(screen.getByRole('option', { name: /Léa/ }));
+    expect(options[1]).toBe(screen.getByRole('option', { name: /Tom/ }));
+
+    await user.keyboard('{ArrowDown}');
+    expect(options[0]).toHaveAttribute('aria-selected', 'true');
+    expect(field).toHaveAttribute('aria-activedescendant', options[0].id);
+
+    await user.keyboard('{ArrowDown}');
+    expect(options[1]).toHaveAttribute('aria-selected', 'true');
+    expect(field).toHaveAttribute('aria-activedescendant', options[1].id);
+
+    await user.keyboard('{ArrowDown}'); // wraps to the first
+    expect(options[0]).toHaveAttribute('aria-selected', 'true');
+    await user.keyboard('{ArrowUp}'); // wraps to the last
+    expect(options[1]).toHaveAttribute('aria-selected', 'true');
+
+    await user.keyboard('{Enter}');
+    expect(screen.getByLabelText('Score de Tom')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Score de Léa')).not.toBeInTheDocument();
+  });
+
+  it('Enter with nothing typed and nothing highlighted adds nobody', async () => {
+    const { user, field } = await setup();
+
+    await user.click(field);
+    await screen.findAllByRole('option');
+    await user.keyboard('{Enter}');
+
+    expect(screen.queryByLabelText(/Score de/)).not.toBeInTheDocument();
+  });
+
+  it('Escape closes the suggestions and keeps the typed text', async () => {
+    const { user, field } = await setup();
+
+    await user.type(field, 'Lé');
+    await screen.findByRole('option', { name: /Léa/ });
+    await user.keyboard('{Escape}');
+
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(field).toHaveValue('Lé');
+    expect(field).toHaveAttribute('aria-expanded', 'false');
   });
 });

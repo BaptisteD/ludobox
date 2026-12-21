@@ -61,7 +61,9 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     css: true,
-    // Playwright owns the e2e/ directory; keep Vitest out of it.
-    exclude: ['e2e/**', 'node_modules/**', 'dist/**'],
+    // Playwright owns the e2e/ directory; keep Vitest out of it. `.claude/`
+    // may hold git worktrees of this repo (the Claude app's), whose copies of
+    // the suite must not run from here.
+    exclude: ['e2e/**', 'node_modules/**', 'dist/**', '.claude/**'],
   },
 });

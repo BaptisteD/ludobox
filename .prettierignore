@@ -7,3 +7,4 @@ test-results
 src/assets/fonts
 public/*.png
 *.md
+.claude

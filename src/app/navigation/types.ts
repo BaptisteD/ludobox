@@ -13,14 +13,12 @@ export type Tab = 'collection' | 'joueurs';
 export type PlayFormOrigin = 'game' | 'player';
 
 /**
- * A detail screen stacked over the current tab's first level. Brique 3 added the
- * placeholder kind to exercise the mechanics; briques 4–7 add the real kinds
- * (game detail/form here, player and play screens later). Every variant carries
- * `id` (the underlying object) and `depth` (1-based, cosmetic — the reducer only
- * stacks by array order, never by this field).
+ * A detail screen stacked over the current tab's first level (game detail/form,
+ * player detail, play form). Every variant carries `id` (the underlying object)
+ * and `depth` (1-based, cosmetic — the reducer only stacks by array order,
+ * never by this field).
  */
 export type Screen =
-  | { kind: 'placeholder-detail'; id: string; depth: number }
   | { kind: 'game-detail'; id: string; depth: number }
   | {
       kind: 'game-form';

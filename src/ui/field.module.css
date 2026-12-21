@@ -16,7 +16,7 @@
   background: var(--surface-white);
   color: var(--ink-primary);
   font-family: var(--font-text);
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 
 .field:focus-within {
