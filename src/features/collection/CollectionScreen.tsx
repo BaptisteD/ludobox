@@ -11,12 +11,26 @@ import {
   Avatar,
   avatarColorForName,
   Button,
+  CancelLink,
   Chevron,
   DiceMotif,
+  FolderRestore,
+  Gear,
+  HeaderIconButton,
   plural,
   Plus,
   ScreenHeader,
 } from '@/ui';
+import { backupRepository } from '@/db/backupRepository';
+import { addDays, backupReminder, SNOOZE_DAYS } from '@/domain/backupReminder';
+import {
+  BackupReminder,
+  headerIconLabel,
+  loadBackupStatus,
+  RestoreFlow,
+  type BackupStatus,
+  type RestoreFlowHandle,
+} from '@/features/backup';
 import { useNavigation } from '@/app/navigation/useNavigation';
 import { loadCollection, type GameEntry } from './collectionData';
 import styles from './CollectionScreen.module.css';
@@ -32,18 +46,28 @@ export function CollectionScreen({
 }: CollectionScreenProps) {
   const { push } = useNavigation();
   const scrollRef = useRef<HTMLDivElement>(null);
+  const restoreRef = useRef<RestoreFlowHandle>(null);
   const [entries, setEntries] = useState<GameEntry[] | null>(null);
+  const [backup, setBackup] = useState<BackupStatus | null>(null);
+  const [reloadNonce, setReloadNonce] = useState(0);
 
-  // Recompute-on-read: reload whenever the screen returns to the foreground.
+  // Recompute-on-read: reload whenever the screen returns to the foreground,
+  // after a snooze, or after a restore. A failing backup status must not
+  // take the list down with it: it only drops the icon badge and the callout.
   useEffect(() => {
     let active = true;
-    void loadCollection().then((next) => {
-      if (active) setEntries(next);
+    void Promise.all([
+      loadCollection(),
+      loadBackupStatus().catch(() => null),
+    ]).then(([nextEntries, nextBackup]) => {
+      if (!active) return;
+      setEntries(nextEntries);
+      setBackup(nextBackup);
     });
     return () => {
       active = false;
     };
-  }, [focusNonce]);
+  }, [focusNonce, reloadNonce]);
 
   // Active-tab re-tap: scroll the list back to top.
   useEffect(() => {
@@ -52,6 +76,17 @@ export function CollectionScreen({
 
   const openCreate = () =>
     push({ kind: 'game-form', mode: 'create', id: 'new', depth: 1 });
+
+  const openBackup = () => push({ kind: 'backup', id: 'backup', depth: 1 });
+
+  const snooze = async () => {
+    await backupRepository.snoozeReminder(addDays(new Date(), SNOOZE_DAYS));
+    setReloadNonce((n) => n + 1);
+  };
+
+  const reminder = backup
+    ? backupReminder({ ...backup, now: new Date() })
+    : { dot: false, callout: false };
 
   const isEmpty = entries !== null && entries.length === 0;
 
@@ -74,7 +109,18 @@ export function CollectionScreen({
       className={styles.screen}
       data-testid="screen-collection"
     >
-      <ScreenHeader title="Collection" subtitle={subtitle} />
+      <ScreenHeader
+        title="Collection"
+        subtitle={subtitle}
+        trailing={
+          <HeaderIconButton
+            label={headerIconLabel(backup?.unsavedCount ?? 0, reminder.dot)}
+            icon={<Gear />}
+            badge={reminder.dot}
+            onClick={openBackup}
+          />
+        }
+      />
 
       {isEmpty ? (
         <div className={styles.empty}>
@@ -84,6 +130,15 @@ export function CollectionScreen({
             Ajoute ton premier jeu pour commencer à noter tes parties.
           </p>
           <Button label="Ajouter un jeu" icon={<Plus />} onClick={openCreate} />
+          <CancelLink
+            icon={<FolderRestore size={18} />}
+            label="J’ai une sauvegarde à restaurer"
+            onClick={() => restoreRef.current?.open()}
+          />
+          <RestoreFlow
+            ref={restoreRef}
+            onRestored={() => setReloadNonce((n) => n + 1)}
+          />
         </div>
       ) : (
         <>
@@ -94,6 +149,17 @@ export function CollectionScreen({
               onClick={openCreate}
             />
           </div>
+
+          {reminder.callout && backup ? (
+            <div className={styles.reminder}>
+              <BackupReminder
+                lastBackupAt={backup.lastBackupAt}
+                unsavedCount={backup.unsavedCount}
+                onOpen={openBackup}
+                onSnooze={snooze}
+              />
+            </div>
+          ) : null}
 
           <ul className={styles.list}>
             {(entries ?? []).map(({ game, playCount }) => {

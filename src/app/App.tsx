@@ -12,6 +12,7 @@ import { lazy, Suspense } from 'react';
 import { AppShell } from './AppShell';
 import { NavigationProvider } from './navigation/NavigationProvider';
 import { PlayCelebrationProvider } from './PlayCelebration';
+import { UpdatePrompt } from './UpdatePrompt';
 
 const Gallery = import.meta.env.DEV
   ? lazy(() =>
@@ -31,6 +32,7 @@ export default function App() {
     <NavigationProvider>
       <PlayCelebrationProvider>
         <AppShell />
+        <UpdatePrompt />
       </PlayCelebrationProvider>
     </NavigationProvider>
   );

@@ -1,0 +1,159 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Hanken+Grotesk:wght@500;700;800&display=swap');
+.lb{--bg-cream:#fdf3e3;--bg-cream-raised:#fbe7c0;--surface-white:#fff;--on-dark-cream:#fff6e9;--ink:#2a2018;--ink-muted:#62533f;--ink-faint:#c7b493;--chev:#988568;--coral:#c43355;--gold:#f4b53c;--teal:#147d71;--blue:#1f6f9e;--putty:#efe1c6;--display:'Baloo 2',system-ui,sans-serif;--text:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.lb .phone *{box-sizing:border-box;margin:0;padding:0}
+.lb .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:1.5rem;align-items:start;margin:1.25rem 0 2rem}
+.lb .option{flex-direction:column;align-items:stretch;gap:.75rem}
+.lb .option .content{display:flex;flex-direction:column;gap:.35rem}
+.lb .option .content p{line-height:1.45}
+.lb .option .letterrow{display:flex;align-items:center;gap:.6rem}
+.lb .phone-wrap{width:332px;height:680px;margin:0 auto .5rem}
+.lb .phone{zoom:.85;width:390px;height:800px;background:var(--bg-cream);color:var(--ink);border:2.5px solid var(--ink);border-radius:34px;box-shadow:5px 6px 0 var(--ink);overflow:hidden;display:flex;flex-direction:column;font-family:var(--text);text-align:left}
+.lb .screen{flex:1;padding:20px;display:flex;flex-direction:column;gap:16px;overflow:hidden}
+.lb .head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.lb .title{font-family:var(--display);font-weight:800;font-size:36px;line-height:1.02;letter-spacing:-.01em;color:var(--ink)}
+.lb .sub{font-family:var(--text);font-weight:500;font-size:14px;color:var(--ink-muted);margin-top:4px}
+.lb .cta{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;border-radius:16px;background:var(--coral);color:var(--on-dark-cream);border:2.5px solid var(--ink);box-shadow:4px 5px 0 var(--ink);font-family:var(--display);font-weight:800;font-size:18px}
+.lb .list{list-style:none;display:flex;flex-direction:column;gap:8px}
+.lb .row{display:flex;align-items:center;gap:12px;padding:12px;min-height:44px}
+.lb .tile{width:48px;height:48px;border-radius:14px;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);display:flex;align-items:center;justify-content:center;color:var(--on-dark-cream);font-family:var(--display);font-weight:800;font-size:22px;flex-shrink:0}
+.lb .name{flex:1;font-family:var(--display);font-weight:700;font-size:18px;color:var(--ink)}
+.lb .count{width:72px;display:flex;align-items:baseline;gap:4px;flex-shrink:0}
+.lb .num{width:26px;text-align:right;font-family:var(--display);font-weight:800;font-size:18px;color:var(--ink)}
+.lb .unit{font-size:14px;font-weight:500;color:var(--ink-muted)}
+.lb .chev{color:var(--chev);display:inline-flex}
+.lb .bar{display:flex;gap:8px;padding:8px 12px 20px;border-top:2px solid var(--ink);background:var(--bg-cream)}
+.lb .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:52px;padding:8px;border-radius:14px;color:var(--ink-muted);font-family:var(--display);font-weight:700;font-size:13px;position:relative;line-height:1}
+.lb .tab.on{background:var(--ink);color:var(--on-dark-cream);font-weight:800}
+.lb .dot{position:absolute;width:12px;height:12px;border-radius:999px;background:var(--coral);border:2px solid var(--bg-cream)}
+.lb .tab .dot{top:4px;right:calc(50% - 24px)}
+.lb .iconbtn{position:relative;width:44px;height:44px;border-radius:999px;background:var(--surface-white);color:var(--ink);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.lb .iconbtn .dot{top:-4px;right:-4px}
+.lb .callout{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:16px;background:var(--bg-cream-raised);border:2px solid var(--ink)}
+.lb .callout .ic{width:36px;height:36px;border-radius:999px;background:var(--coral);color:var(--on-dark-cream);border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.lb .callout .t{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.lb .callout .h{font-family:var(--display);font-weight:800;font-size:15px;line-height:1.1;color:var(--ink)}
+.lb .callout .s{font-size:13px;font-weight:500;color:var(--ink-muted)}
+.lb .link{font-family:var(--text);font-weight:800;font-size:12px;color:var(--coral);text-transform:uppercase;letter-spacing:.1em;white-space:nowrap}
+.lb .link.muted{color:var(--ink-muted)}
+.lb .callout .close{width:36px;height:36px;margin:-6px -8px -6px -4px;border-radius:999px;display:flex;align-items:center;justify-content:center;color:var(--ink-muted);flex-shrink:0}
+.lb .seclabel{font-family:var(--text);font-weight:800;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-muted)}
+.lb .block{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:16px;background:var(--bg-cream-raised);border:2px solid var(--ink)}
+.lb .blockhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lb .blockh{font-family:var(--display);font-weight:800;font-size:17px;line-height:1.1;color:var(--ink)}
+.lb .pill{font-family:var(--text);font-weight:700;font-size:12px;color:var(--on-dark-cream);background:var(--coral);border:2px solid var(--ink);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.lb .blockbody{font-size:13px;font-weight:500;color:var(--ink-muted);line-height:1.4}
+.lb .blockactions{display:flex;gap:20px;margin-top:2px}
+.lb .legend{font-size:.85rem;line-height:1.5}
+</style>
+
+<div class="lb">
+  <h2>Où vivent la sauvegarde et son rappel ?</h2>
+  <p class="subtitle">Même contenu derrière les trois : date de la dernière copie, <strong>Sauvegarder</strong>, <strong>Restaurer</strong>. Les maquettes montrent l'état « sauvegarde ancienne » pour que le rappel soit visible. Clique sur l'option qui te parle, puis réponds dans la conversation.</p>
+
+  <div class="options choices">
+
+    <!-- A — icône en haut de la Collection -->
+    <div class="option" data-choice="a" onclick="toggleSelect(this)">
+      <div class="phone-wrap"><div class="phone">
+        <div class="screen">
+          <div class="head">
+            <div><div class="title">Collection</div><div class="sub">5 jeux · 40 parties consignées</div></div>
+            <div class="iconbtn">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+              <span class="dot"></span>
+            </div>
+          </div>
+          <div class="cta"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Ajouter un jeu</div>
+          <div class="callout">
+            <div class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="M8 10l4 4 4-4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></div>
+            <div class="t"><div class="h">Dernière sauvegarde il y a 34 jours</div><div class="s">12 parties ajoutées depuis.</div></div>
+            <span class="link">Sauvegarder</span>
+            <span class="close" aria-label="Me le rappeler plus tard"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+          </div>
+          <ul class="list">
+            <li class="row"><span class="tile" style="background:var(--coral)">C</span><span class="name">Catan</span><span class="count"><span class="num">12</span><span class="unit">parties</span></span><span class="chev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></li>
+            <li class="row"><span class="tile" style="background:var(--teal)">C</span><span class="name">Carcassonne</span><span class="count"><span class="num">9</span><span class="unit">parties</span></span><span class="chev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></li>
+            <li class="row"><span class="tile" style="background:var(--blue)">7</span><span class="name">7 Wonders</span><span class="count"><span class="num">8</span><span class="unit">parties</span></span><span class="chev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></li>
+            <li class="row"><span class="tile" style="background:var(--coral)">A</span><span class="name">Azul</span><span class="count"><span class="num">6</span><span class="unit">parties</span></span><span class="chev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></li>
+            <li class="row"><span class="tile" style="background:var(--teal)">P</span><span class="name">Pandemic</span><span class="count"><span class="num">5</span><span class="unit">parties</span></span><span class="chev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></li>
+          </ul>
+        </div>
+        <div class="bar">
+          <div class="tab on"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>Collection</div>
+          <div class="tab"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5c2.8 0 5 2.2 5 5"/></svg>Joueurs</div>
+        </div>
+      </div></div>
+      <div class="content">
+        <div class="letterrow"><div class="letter">A</div><h3>Icône en haut de la Collection</h3></div>
+        <p>Une icône discrète à droite du titre ouvre un écran <strong>Sauvegarde</strong>. Quand la copie date, un point coral sur l'icône et une ligne de rappel sous le bouton d'ajout. Le reste du temps, rien ne change.</p>
+        <p><strong>Pour :</strong> aucune navigation nouvelle, rappel bien visible.<br><strong>Contre :</strong> l'icône est petite, c'est un écran de plus à découvrir.</p>
+      </div>
+    </div>
+
+    <!-- B — troisième onglet Réglages -->
+    <div class="option" data-choice="b" onclick="toggleSelect(this)">
+      <div class="phone-wrap"><div class="phone">
+        <div class="screen">
+          <div class="head">
+            <div><div class="title">Collection</div><div class="sub">5 jeux · 40 parties consignées</div></div>
+          </div>
+          <div class="cta"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Ajouter un jeu</div>
+          <ul class="list">
+            <li class="row"><span class="tile" style="background:var(--coral)">C</span><span class="name">Catan</span><span class="count"><span class="num">12</span><span class="unit">parties</span></span><span class="chev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></li>
+            <li class="row"><span class="tile" style="background:var(--teal)">C</span><span class="name">Carcassonne</span><span class="count"><span class="num">9</span><span class="unit">parties</span></span><span class="chev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></li>
+            <li class="row"><span class="tile" style="background:var(--blue)">7</span><span class="name">7 Wonders</span><span class="count"><span class="num">8</span><span class="unit">parties</span></span><span class="chev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></li>
+            <li class="row"><span class="tile" style="background:var(--coral)">A</span><span class="name">Azul</span><span class="count"><span class="num">6</span><span class="unit">parties</span></span><span class="chev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></li>
+            <li class="row"><span class="tile" style="background:var(--teal)">P</span><span class="name">Pandemic</span><span class="count"><span class="num">5</span><span class="unit">parties</span></span><span class="chev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></li>
+          </ul>
+        </div>
+        <div class="bar">
+          <div class="tab on"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>Collection</div>
+          <div class="tab"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5c2.8 0 5 2.2 5 5"/></svg>Joueurs</div>
+          <div class="tab"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Réglages<span class="dot"></span></div>
+        </div>
+      </div></div>
+      <div class="content">
+        <div class="letterrow"><div class="letter">B</div><h3>Troisième onglet « Réglages »</h3></div>
+        <p>La barre du bas gagne un onglet qui héberge la sauvegarde, et plus tard ce qui s'y rattache (version de l'app, stockage). La Collection ne bouge pas. Quand la copie date, un point coral sur l'onglet.</p>
+        <p><strong>Pour :</strong> place naturelle et extensible, Collection intacte.<br><strong>Contre :</strong> un onglet permanent pour une action rare, et un point qu'on apprend vite à ignorer.</p>
+      </div>
+    </div>
+
+    <!-- C — bloc en bas de la Collection -->
+    <div class="option" data-choice="c" onclick="toggleSelect(this)">
+      <div class="phone-wrap"><div class="phone">
+        <div class="screen">
+          <div class="head">
+            <div><div class="title">Collection</div><div class="sub">5 jeux · 40 parties consignées</div></div>
+          </div>
+          <div class="cta"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Ajouter un jeu</div>
+          <ul class="list">
+            <li class="row"><span class="tile" style="background:var(--coral)">C</span><span class="name">Catan</span><span class="count"><span class="num">12</span><span class="unit">parties</span></span><span class="chev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></li>
+            <li class="row"><span class="tile" style="background:var(--teal)">C</span><span class="name">Carcassonne</span><span class="count"><span class="num">9</span><span class="unit">parties</span></span><span class="chev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></li>
+            <li class="row"><span class="tile" style="background:var(--blue)">7</span><span class="name">7 Wonders</span><span class="count"><span class="num">8</span><span class="unit">parties</span></span><span class="chev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></li>
+            <li class="row"><span class="tile" style="background:var(--coral)">A</span><span class="name">Azul</span><span class="count"><span class="num">6</span><span class="unit">parties</span></span><span class="chev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></li>
+            <li class="row"><span class="tile" style="background:var(--teal)">P</span><span class="name">Pandemic</span><span class="count"><span class="num">5</span><span class="unit">parties</span></span><span class="chev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></li>
+          </ul>
+          <div class="block">
+            <div class="blockhead"><span class="blockh">Sauvegarde</span><span class="pill">il y a 34 jours</span></div>
+            <div class="blockbody">Dernière copie hors de l'app le 25 septembre. 12 parties ajoutées depuis.</div>
+            <div class="blockactions"><span class="link">Sauvegarder</span><span class="link muted">Restaurer</span></div>
+          </div>
+        </div>
+        <div class="bar">
+          <div class="tab on"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>Collection</div>
+          <div class="tab"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5c2.8 0 5 2.2 5 5"/></svg>Joueurs</div>
+        </div>
+      </div></div>
+      <div class="content">
+        <div class="letterrow"><div class="letter">C</div><h3>Bloc en bas de la Collection</h3></div>
+        <p>Un bloc <strong>Sauvegarde</strong> vit sous la liste des jeux, toujours là, avec la date de la dernière copie et les deux actions. Quand la copie date, la pastille passe en coral. Pas d'écran supplémentaire.</p>
+        <p><strong>Pour :</strong> zéro navigation, le rappel est le bloc lui-même.<br><strong>Contre :</strong> sous la liste, il passe sous le pli dès que la collection s'allonge, et il alourdit l'écran le plus visité.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <p class="legend subtitle">Prochaine étape, une fois l'emplacement choisi : le contenu de l'écran ou du bloc Sauvegarde lui-même (partage du fichier, restauration et sa confirmation).</p>
+</div>

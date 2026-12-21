@@ -51,6 +51,14 @@
   border-radius: var(--radius-chip);
 }
 
+/* An inline/floating callout: raised cream, thin ink outline, CTA radius.
+   Shared by UpdateBanner and the backup reminder. */
+.calloutBase {
+  composes: outlineThin;
+  border-radius: var(--radius-cta);
+  background: var(--bg-cream-raised);
+}
+
 /* The one tilted gold feature card (record / success-rate). */
 .featureCard {
   composes: outlineMid shadowRecord tiltRecord;

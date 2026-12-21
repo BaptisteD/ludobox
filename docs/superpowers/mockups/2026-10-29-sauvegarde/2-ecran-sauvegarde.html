@@ -1,0 +1,187 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Hanken+Grotesk:wght@500;700;800&display=swap');
+.lb{--bg-cream:#fdf3e3;--bg-cream-raised:#fbe7c0;--surface-white:#fff;--on-dark-cream:#fff6e9;--ink:#2a2018;--ink-muted:#62533f;--ink-faint:#c7b493;--chev:#988568;--coral:#c43355;--gold:#f4b53c;--teal:#147d71;--blue:#1f6f9e;--putty:#efe1c6;--display:'Baloo 2',system-ui,sans-serif;--text:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.lb .phone *{box-sizing:border-box;margin:0;padding:0}
+.lb .states{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:1.75rem 1.5rem;align-items:start;margin:1.25rem 0 2rem}
+.lb .state{display:flex;flex-direction:column;gap:.5rem}
+.lb .state h3{font-size:.95rem;margin:0}
+.lb .state p{font-size:.85rem;line-height:1.45;margin:0;opacity:.85}
+.lb .phone-wrap{width:332px;height:680px;margin:0 auto .25rem}
+.lb .phone{zoom:.85;position:relative;width:390px;height:800px;background:var(--bg-cream);color:var(--ink);border:2.5px solid var(--ink);border-radius:34px;box-shadow:5px 6px 0 var(--ink);overflow:hidden;display:flex;flex-direction:column;font-family:var(--text);text-align:left}
+.lb .screen{flex:1;padding:12px 20px 20px;display:flex;flex-direction:column;gap:16px;overflow:hidden}
+.lb .nav{display:flex;align-items:center;min-height:44px;margin-left:-8px}
+.lb .backbtn{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.lb .h1{font-family:var(--display);font-weight:800;font-size:28px;line-height:1.04;letter-spacing:-.01em;color:var(--ink);margin-top:-8px}
+.lb .head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-top:8px}
+.lb .title{font-family:var(--display);font-weight:800;font-size:36px;line-height:1.02;letter-spacing:-.01em;color:var(--ink)}
+.lb .seclabel{font-family:var(--text);font-weight:800;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-muted)}
+.lb .lastbk{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left}
+.lb .big{font-family:var(--display);font-weight:800;font-size:30px;line-height:1;letter-spacing:-.01em;color:var(--ink)}
+.lb .sub{font-family:var(--text);font-weight:500;font-size:14px;color:var(--ink-muted);line-height:1.4}
+.lb .chip{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 12px;color:var(--on-dark-cream);font-family:var(--text);font-weight:700;font-size:13px;line-height:1;margin-top:4px}
+.lb .chip.ok{background:var(--teal)}
+.lb .chip.warn{background:var(--coral)}
+.lb .cta{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;border-radius:16px;background:var(--coral);color:var(--on-dark-cream);border:2.5px solid var(--ink);box-shadow:4px 5px 0 var(--ink);font-family:var(--display);font-weight:800;font-size:18px}
+.lb .helper{font-family:var(--text);font-weight:500;font-size:14px;color:var(--ink-muted);line-height:1.45}
+.lb .section{display:flex;flex-direction:column;gap:10px}
+.lb .ghost{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:16px;border:2px solid var(--ink);background:var(--surface-white);color:var(--ink);font-family:var(--display);font-weight:700;font-size:16px}
+.lb .foot{margin-top:auto;font-family:var(--text);font-weight:500;font-size:13px;color:var(--ink-muted)}
+.lb .iconbtn{position:relative;width:44px;height:44px;border-radius:999px;background:var(--surface-white);color:var(--ink);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.lb .scrim{position:absolute;inset:0;background:rgba(42,32,24,.45);display:flex;align-items:flex-end;justify-content:center}
+.lb .sheet{width:100%;background:var(--bg-cream);border:2.5px solid var(--ink);border-bottom:none;border-radius:22px 22px 0 0;padding:12px 20px 24px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.lb .grabber{width:44px;height:5px;border-radius:999px;background:var(--ink-faint);margin-bottom:4px}
+.lb .disc64{width:64px;height:64px;border-radius:999px;background:var(--coral);color:var(--on-dark-cream);border:2.5px solid var(--ink);box-shadow:4px 5px 0 var(--ink);display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+.lb .sheettitle{font-family:var(--display);font-weight:800;font-size:22px;line-height:1.1;color:var(--ink)}
+.lb .sheetbody{font-family:var(--text);font-weight:500;font-size:15px;line-height:1.4;color:var(--ink-muted)}
+.lb .sheet .cta{width:100%}
+.lb .cancel{font-family:var(--text);font-weight:700;font-size:15px;color:var(--ink-muted);min-height:44px;display:flex;align-items:center}
+.lb .empty{margin:auto;display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px;padding:24px 16px}
+.lb .dice{display:flex;gap:14px;justify-content:center;margin-bottom:8px}
+.lb .die{width:56px;height:56px;border-radius:18px;border:3px solid var(--ink);box-shadow:4px 5px 0 var(--ink);display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.lb .die.c{background:var(--coral);transform:rotate(-8deg)}
+.lb .die.g{background:var(--gold);transform:rotate(7deg)}
+.lb .emptyh{font-family:var(--display);font-weight:800;font-size:25px;line-height:1.1;color:var(--ink)}
+.lb .emptyc{font-family:var(--text);font-weight:500;font-size:14px;color:var(--ink-muted);max-width:26ch;line-height:1.45}
+.lb .empty .cta{width:100%}
+.lb .quiet{font-family:var(--text);font-weight:700;font-size:15px;color:var(--ink-muted);min-height:44px;display:flex;align-items:center;gap:6px}
+.lb .bar{display:flex;gap:8px;padding:8px 12px 20px;border-top:2px solid var(--ink);background:var(--bg-cream)}
+.lb .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:52px;padding:8px;border-radius:14px;color:var(--ink-muted);font-family:var(--display);font-weight:700;font-size:13px;line-height:1}
+.lb .tab.on{background:var(--ink);color:var(--on-dark-cream);font-weight:800}
+</style>
+
+<div class="lb">
+  <h2>L'écran Sauvegarde, ses états, et la restauration</h2>
+  <p class="subtitle">Ce qui s'ouvre derrière l'icône choisie en A. Trois états du même écran, puis le cas du nouveau téléphone. Réagis dans la conversation : ce qui te paraît juste, ce qui manque, ce qui est en trop.</p>
+
+  <div class="states">
+
+    <!-- 1 — sauvegarde ancienne -->
+    <div class="state">
+      <div class="phone-wrap"><div class="phone">
+        <div class="screen">
+          <div class="nav"><span class="backbtn"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></span></div>
+          <div class="h1">Sauvegarde</div>
+
+          <div class="lastbk">
+            <span class="seclabel">Dernière sauvegarde</span>
+            <span class="big">Il y a 34 jours</span>
+            <span class="sub">Le 25 septembre · 12 parties ajoutées depuis</span>
+            <span class="chip warn"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><circle cx="12" cy="16.5" r=".9" fill="currentColor"/></svg>12 parties pas encore à l'abri</span>
+          </div>
+
+          <div class="section">
+            <div class="cta"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Sauvegarder maintenant</div>
+            <p class="helper">Crée un fichier avec tous tes jeux, joueurs et parties, puis ouvre le partage du téléphone : Fichiers, iCloud Drive, ou un mail à toi-même.</p>
+          </div>
+
+          <div class="section">
+            <span class="seclabel">Restaurer</span>
+            <div class="ghost"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 17v-6"/><path d="M9.5 13.5 12 11l2.5 2.5"/></svg>Restaurer depuis un fichier…</div>
+            <p class="helper">Remplace tout le contenu de l'app par celui du fichier. Pour un nouveau téléphone, ou après une réinstallation.</p>
+          </div>
+
+          <p class="foot">Dans l'app aujourd'hui : 5 jeux · 12 joueurs · 40 parties</p>
+        </div>
+      </div></div>
+      <h3>1 · Sauvegarde ancienne</h3>
+      <p>L'état qui déclenche le rappel sur la Collection. Le nombre de parties « pas à l'abri » est compté à la lecture : parties créées après la dernière sauvegarde.</p>
+    </div>
+
+    <!-- 2 — à jour -->
+    <div class="state">
+      <div class="phone-wrap"><div class="phone">
+        <div class="screen">
+          <div class="nav"><span class="backbtn"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></span></div>
+          <div class="h1">Sauvegarde</div>
+
+          <div class="lastbk">
+            <span class="seclabel">Dernière sauvegarde</span>
+            <span class="big">Ce soir</span>
+            <span class="sub">Le 29 octobre à 21 h 14 · rien d'ajouté depuis</span>
+            <span class="chip ok"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Tout est à l'abri</span>
+          </div>
+
+          <div class="section">
+            <div class="cta"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Sauvegarder maintenant</div>
+            <p class="helper">Crée un fichier avec tous tes jeux, joueurs et parties, puis ouvre le partage du téléphone : Fichiers, iCloud Drive, ou un mail à toi-même.</p>
+          </div>
+
+          <div class="section">
+            <span class="seclabel">Restaurer</span>
+            <div class="ghost"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 17v-6"/><path d="M9.5 13.5 12 11l2.5 2.5"/></svg>Restaurer depuis un fichier…</div>
+            <p class="helper">Remplace tout le contenu de l'app par celui du fichier. Pour un nouveau téléphone, ou après une réinstallation.</p>
+          </div>
+
+          <p class="foot">Dans l'app aujourd'hui : 5 jeux · 12 joueurs · 40 parties</p>
+        </div>
+      </div></div>
+      <h3>2 · À jour</h3>
+      <p>Juste après une sauvegarde. Le bouton reste là, mais rien ne presse : pas de point sur l'icône, pas de ligne de rappel sur la Collection.</p>
+    </div>
+
+    <!-- 3 — confirmation de restauration -->
+    <div class="state">
+      <div class="phone-wrap"><div class="phone">
+        <div class="screen">
+          <div class="nav"><span class="backbtn"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></span></div>
+          <div class="h1">Sauvegarde</div>
+          <div class="lastbk">
+            <span class="seclabel">Dernière sauvegarde</span>
+            <span class="big">Il y a 34 jours</span>
+            <span class="sub">Le 25 septembre · 12 parties ajoutées depuis</span>
+            <span class="chip warn"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><circle cx="12" cy="16.5" r=".9" fill="currentColor"/></svg>12 parties pas encore à l'abri</span>
+          </div>
+          <div class="section">
+            <div class="cta"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Sauvegarder maintenant</div>
+            <p class="helper">Crée un fichier avec tous tes jeux, joueurs et parties, puis ouvre le partage du téléphone : Fichiers, iCloud Drive, ou un mail à toi-même.</p>
+          </div>
+          <div class="section">
+            <span class="seclabel">Restaurer</span>
+            <div class="ghost"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 17v-6"/><path d="M9.5 13.5 12 11l2.5 2.5"/></svg>Restaurer depuis un fichier…</div>
+          </div>
+        </div>
+        <div class="scrim">
+          <div class="sheet">
+            <span class="grabber"></span>
+            <span class="disc64"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 17v-6"/><path d="M9.5 13.5 12 11l2.5 2.5"/></svg></span>
+            <span class="sheettitle">Restaurer cette sauvegarde ?</span>
+            <span class="sheetbody">Fichier du 25 septembre · 5 jeux, 12 joueurs, 28 parties.<br>Tout ce qui est dans l'app aujourd'hui sera remplacé.</span>
+            <div class="cta">Restaurer</div>
+            <span class="cancel">Annuler</span>
+          </div>
+        </div>
+      </div></div>
+      <h3>3 · Confirmation de restauration</h3>
+      <p>Après le choix du fichier, l'app le lit, vérifie qu'il vient bien de Ludobox, et annonce ce qu'il contient avant de remplacer quoi que ce soit. Même feuille de confirmation que pour une suppression.</p>
+    </div>
+
+    <!-- 4 — nouveau téléphone -->
+    <div class="state">
+      <div class="phone-wrap"><div class="phone">
+        <div class="screen">
+          <div class="head">
+            <div><div class="title">Collection</div></div>
+            <div class="iconbtn"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></div>
+          </div>
+          <div class="empty">
+            <div class="dice">
+              <span class="die c"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><circle cx="7" cy="7" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="17" cy="17" r="2.4"/></svg></span>
+              <span class="die g"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><circle cx="7" cy="7" r="2.4"/><circle cx="17" cy="7" r="2.4"/><circle cx="7" cy="17" r="2.4"/><circle cx="17" cy="17" r="2.4"/></svg></span>
+            </div>
+            <span class="emptyh">Aucun jeu pour l'instant</span>
+            <span class="emptyc">Ajoute ton premier jeu pour commencer à noter tes parties.</span>
+            <div class="cta"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Ajouter un jeu</div>
+            <span class="quiet"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 17v-6"/><path d="M9.5 13.5 12 11l2.5 2.5"/></svg>J'ai une sauvegarde à restaurer</span>
+          </div>
+        </div>
+        <div class="bar">
+          <div class="tab on"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>Collection</div>
+          <div class="tab"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5c2.8 0 5 2.2 5 5"/></svg>Joueurs</div>
+        </div>
+      </div></div>
+      <h3>4 · Nouveau téléphone</h3>
+      <p>L'app vide après une réinstallation. L'icône est là mais sans point (rien à perdre). L'état vide gagne un lien discret vers la restauration, pour ne pas avoir à deviner où elle se cache.</p>
+    </div>
+
+  </div>
+</div>
