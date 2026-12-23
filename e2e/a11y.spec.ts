@@ -239,3 +239,75 @@ test('overflow menu: Escape closes it and gives focus back to its trigger', asyn
   await expect(options).toHaveAttribute('aria-expanded', 'false');
   await expect(options).toBeFocused();
 });
+
+/**
+ * Audit P3: the month label was 9px, the smallest text in the product. Lifted
+ * to 10px, it must still fit the 44px date tile — and keep fitting when the
+ * user's root text size is 150% (every type token is in rem). The tile has no
+ * overflow: hidden, so a line box outside it would paint over its outline.
+ * (Measured on the day/month line boxes, not scrollHeight: Baloo's font
+ * metrics extend past a 100% line-height without any visible ink doing so.)
+ */
+test('history date tile: day + month stay inside the tile at 100% and 150% text size', async ({
+  page,
+}) => {
+  await ready(page);
+  await seed(
+    page,
+    `async ({ gameRepository, playerRepository, playRepository }) => {
+      const g = await gameRepository.create({ name: 'Catan', type: 'competitive' });
+      const a = await playerRepository.create({ name: 'Camille' });
+      await playRepository.create({ gameId: g.id, playedAt: new Date('2026-02-01T12:00:00'), participations: [
+        { playerId: a.id, isWinner: true, score: 142 },
+      ]});
+    }`,
+  );
+  await page.getByRole('button', { name: /^Catan/ }).click();
+  const month = page.getByTestId('history').getByText('FÉVR');
+  await expect(month).toBeVisible();
+  const tile = month.locator('..');
+
+  async function expectContentInsideTile() {
+    const report = await tile.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const style = getComputedStyle(el);
+      const inner = {
+        top: box.top + parseFloat(style.borderTopWidth),
+        bottom: box.bottom - parseFloat(style.borderBottomWidth),
+        left: box.left + parseFloat(style.borderLeftWidth),
+        right: box.right - parseFloat(style.borderRightWidth),
+      };
+      const children = [...el.children].map((c) => c.getBoundingClientRect());
+      return {
+        width: box.width,
+        height: box.height,
+        outside: children.some(
+          (c) =>
+            c.top < inner.top - 0.5 ||
+            c.bottom > inner.bottom + 0.5 ||
+            c.left < inner.left - 0.5 ||
+            c.right > inner.right + 0.5,
+        ),
+        children: children.map((c) => ({
+          top: c.top - inner.top,
+          bottom: inner.bottom - c.bottom,
+          left: c.left - inner.left,
+          right: inner.right - c.right,
+        })),
+      };
+    });
+    expect(report).toEqual(expect.objectContaining({ outside: false }));
+    return report;
+  }
+
+  const base = await expectContentInsideTile();
+  expect(base.width).toBe(44);
+  expect(base.height).toBe(44);
+
+  // The user's text-size preference scales the root; emulate 150%. The tile
+  // may then grow past 44px (never shrink), its content still inside.
+  await page.addStyleTag({ content: 'html { font-size: 150% !important; }' });
+  const large = await expectContentInsideTile();
+  expect(large.width).toBeGreaterThanOrEqual(44);
+  expect(large.height).toBeGreaterThanOrEqual(44);
+});

@@ -80,7 +80,7 @@ Two families, strict division of labor.
 | Win count, list name | Baloo 2 Bold/SemiBold | 16–20 |
 | Body / meta | Hanken Grotesk Medium | 13–15 |
 | Section label | Hanken Grotesk ExtraBold | 12, tracking 0.14em |
-| Date month | Hanken Grotesk Bold | 9, tracking 0.08em |
+| Date month | Hanken Grotesk Bold | 10, line-height 100%, tracking 0.08em |
 
 Hierarchy comes from the Baloo/Hanken contrast plus the big scale jumps, not from boxes.
 
@@ -218,6 +218,6 @@ A twenty-first surface, the **Système de design** poster, lives on its own page
 
 - WCAG 2.1 AA. Touch targets ≥44px (hard constraint).
 - Never color alone for win/loss, game type, or rank: always paired with icon, number, or label (already true in the file).
-- Verify contrast for cream-on-color (`#FFF6E9` on coral/teal) and muted ink (`#62533F`, `#C7B493`) against cream; the faint chevron and 9px month label are the riskiest, check both at AA.
+- Verify contrast for cream-on-color (`#FFF6E9` on coral/teal) and muted ink (`#62533F`, `#C7B493`) against cream; the faint chevron and 10px month label are the riskiest, check both at AA.
 - Respect `prefers-reduced-motion`.
 - Archived players stay present by name in history/stats (the "archivé" tag); render readable, never as an error state.

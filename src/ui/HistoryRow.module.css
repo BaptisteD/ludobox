@@ -10,7 +10,10 @@
   text-align: left;
 }
 
-/* White date tile (number + month). */
+/* White date tile (number + month): a 44px square at the default text size.
+   Minimums rather than a fixed box: the tile has no overflow: hidden, so it
+   grows with its content once a large root text size (150%) makes the day +
+   month stack taller than the 40px inside the outline. */
 .tile {
   composes: outlineThin from './styles/signature.module.css';
   display: flex;
@@ -18,8 +21,8 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 44px;
-  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   border-radius: var(--radius-chip);
   background: var(--surface-white);
 }
@@ -36,6 +39,7 @@
   font-family: var(--font-text);
   font-weight: var(--weight-text-bold);
   font-size: var(--type-date-month-size);
+  line-height: var(--type-date-month-lh);
   letter-spacing: var(--type-date-month-tracking);
   text-transform: uppercase;
   color: var(--ink-muted);

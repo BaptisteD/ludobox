@@ -65,3 +65,17 @@ describe('tokens · browser chrome color', () => {
     expect(manifest?.[1].toLowerCase()).toBe(coral);
   });
 });
+
+describe('tokens · date tile (HistoryRow)', () => {
+  const rem = (name: string) => {
+    const match = new RegExp(`${name}:\\s*([\\d.]+)rem;`).exec(tokens);
+    expect(match, `${name} doit être un token en rem`).not.toBeNull();
+    return Number(match![1]);
+  };
+
+  it('the month label is at least 10px equivalent (0.625rem), never 9px', () => {
+    // Audit P3: 9px uppercase was the smallest text in a product read "in low
+    // evening light"; DESIGN.md lifts it to 10px.
+    expect(rem('--type-date-month-size')).toBeGreaterThanOrEqual(0.625);
+  });
+});

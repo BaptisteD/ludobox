@@ -106,8 +106,11 @@
   --type-section-label-tracking: 0.14em;
   /* Body / meta — Hanken Grotesk Medium */
   --type-body-size: 0.875rem; /* 14px */
-  /* Date month (chip) — Hanken Grotesk Bold */
-  --type-date-month-size: 0.5625rem; /* 9px */
+  /* Date month (chip) — Hanken Grotesk Bold. 10px (audit P3: 9px was the
+     smallest text in the product); line-height 100% keeps the day + month
+     stack inside the 44px tile up to a 150% root text size. */
+  --type-date-month-size: 0.625rem; /* 10px */
+  --type-date-month-lh: 100%;
   --type-date-month-tracking: 0.08em;
 
   /* ---- Font weights ---- */
