@@ -118,8 +118,13 @@
   width: 100%;
 }
 
-.feature {
-  margin: 0 var(--space-5);
+/* The tilted gold card takes its side inset from this row's padding, never
+   from a margin of its own: WebKit sizes the scrollable area from the card's
+   rotated bounding box (a couple of px wider than its layout box) *plus* its
+   end margin, which pushed 2px past the screen and let the whole sheet pan
+   sideways on iOS. Padding on a wrapper keeps the tilt inside the row. */
+.featureRow {
+  padding: 0 var(--space-5);
 }
 
 .recordEmpty {

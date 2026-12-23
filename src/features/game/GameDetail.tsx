@@ -224,25 +224,27 @@ export function GameDetail({ gameId }: GameDetailProps) {
 
               {sheet.type === 'competitive' ? (
                 sheet.stats.record ? (
-                  <RecordCard
-                    score={sheet.stats.record.score}
-                    holder={sheet.stats.record.holderName}
-                    holderColor={avatarColorForName(
-                      sheet.stats.record.holderName,
-                    )}
-                    className={styles.feature}
-                  />
+                  <div className={styles.featureRow}>
+                    <RecordCard
+                      score={sheet.stats.record.score}
+                      holder={sheet.stats.record.holderName}
+                      holderColor={avatarColorForName(
+                        sheet.stats.record.holderName,
+                      )}
+                    />
+                  </div>
                 ) : (
                   <p className={styles.recordEmpty}>
                     Pas encore de score enregistré
                   </p>
                 )
               ) : (
-                <SuccessRateCard
-                  wins={sheet.stats.successCount}
-                  losses={sheet.stats.failureCount}
-                  className={styles.feature}
-                />
+                <div className={styles.featureRow}>
+                  <SuccessRateCard
+                    wins={sheet.stats.successCount}
+                    losses={sheet.stats.failureCount}
+                  />
+                </div>
               )}
 
               {sheet.type === 'competitive' ? (
