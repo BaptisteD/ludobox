@@ -88,6 +88,13 @@ test('re-tapping the active tab scrolls its list to top', async ({ page }) => {
   for (const name of ['Alice', 'Bob', 'Chloé', 'David', 'Emma', 'Farid']) {
     await addPlayer(page, name);
   }
+  // Closing the sheet hands focus back to the « Ajouter un joueur » CTA, which
+  // scrolls the list up to show it. Let that land first, or it undoes the
+  // scroll below and the assertion reads 0.
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(
+    page.getByRole('button', { name: 'Ajouter un joueur' }),
+  ).toBeFocused();
 
   const list = page.getByTestId('screen-joueurs');
   await list.evaluate((el) => el.scrollTo({ top: 400 }));
