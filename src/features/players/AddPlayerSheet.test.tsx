@@ -64,3 +64,19 @@ describe('AddPlayerSheet', () => {
     expect(await playerRepository.getActive()).toHaveLength(0);
   });
 });
+
+describe('AddPlayerSheet — dialogue modal', () => {
+  it('takes focus in the name field and closes on Escape without writing', async () => {
+    const onCancel = vi.fn();
+    const user = userEvent.setup();
+    render(<AddPlayerSheet open onCreated={vi.fn()} onCancel={onCancel} />);
+
+    await waitFor(() =>
+      expect(screen.getByLabelText('Nom du joueur')).toHaveFocus(),
+    );
+    await user.keyboard('{Escape}');
+
+    expect(onCancel).toHaveBeenCalled();
+    expect(await playerRepository.getActive()).toHaveLength(0);
+  });
+});

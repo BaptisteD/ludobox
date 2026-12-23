@@ -8,7 +8,7 @@
   min-width: 0;
   font-family: var(--font-display);
   font-weight: var(--weight-display-bold);
-  font-size: 17px;
+  font-size: 1.0625rem;
   color: var(--ink-primary);
 }
 

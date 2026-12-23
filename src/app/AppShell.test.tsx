@@ -7,12 +7,15 @@ import { playerRepository } from '@/db/playerRepository';
 import { AppShell } from './AppShell';
 import { NavigationProvider } from './navigation/NavigationProvider';
 import { PlayCelebrationProvider } from './PlayCelebration';
+import { ToastProvider } from './ToastProvider';
 
 function renderShell() {
   return render(
     <NavigationProvider>
       <PlayCelebrationProvider>
-        <AppShell />
+        <ToastProvider>
+          <AppShell />
+        </ToastProvider>
       </PlayCelebrationProvider>
     </NavigationProvider>,
   );
@@ -185,14 +188,41 @@ describe('AppShell — play-form journey', () => {
 
     // The save pops the form, GameDetail remounts and consumes the celebration;
     // give that async chain headroom so the assertion never flakes under load.
+    // The toast is announced from the shell's persistent status region.
     expect(
       await screen.findByText('Nouveau record, Léa', undefined, {
         timeout: 5000,
       }),
     ).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Nouveau record, Léa');
     expect(
       await screen.findByTestId('history', undefined, { timeout: 5000 }),
     ).toHaveTextContent('Léa');
+  });
+});
+
+describe('AppShell — landmarks', () => {
+  /** Sectioning ancestors that demote a <header> from the banner role. */
+  const SECTIONING = 'main, article, aside, nav, section';
+
+  it('wraps every screen in a single main; no header is a page banner', async () => {
+    await gameRepository.create({ name: 'Catan', type: 'competitive' });
+    const user = userEvent.setup();
+    renderShell();
+
+    const main = screen.getByRole('main');
+    expect(screen.getAllByRole('main')).toHaveLength(1);
+    for (const header of document.querySelectorAll('header')) {
+      expect(main.contains(header)).toBe(true);
+      expect(header.closest(SECTIONING)).not.toBeNull();
+    }
+
+    await user.click(await screen.findByRole('button', { name: /^Catan/ }));
+    await screen.findByTestId('game-detail');
+    for (const header of document.querySelectorAll('header')) {
+      expect(main.contains(header)).toBe(true);
+    }
+    expect(screen.getAllByRole('main')).toHaveLength(1);
   });
 });
 

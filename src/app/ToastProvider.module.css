@@ -1,0 +1,15 @@
+/* The toast's landing zone: always mounted, invisible while empty, centred
+   under the 390px shell on wide viewports and inset by a gutter on phones
+   (mirrors the update banner). Nothing in it is interactive. */
+.region {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: var(--space-6);
+  z-index: 20;
+  width: min(
+    calc(100% - 2 * var(--space-5)),
+    calc(var(--screen-width) - 2 * var(--space-5))
+  );
+  pointer-events: none;
+}

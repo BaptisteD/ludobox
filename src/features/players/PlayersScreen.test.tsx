@@ -49,6 +49,17 @@ describe('PlayersScreen', () => {
     expect(screen.queryByText('Ghost')).not.toBeInTheDocument();
   });
 
+  it('ends each row with the disclosure chevron the Collection rows carry', async () => {
+    // Audit P3: the two first-level lists are built to be visually identical,
+    // so a Joueurs row shows the same faint "opens a fiche" affordance.
+    await playerRepository.create({ name: 'Alice' });
+    renderScreen();
+    const row = await screen.findByRole('button', { name: 'Alice, 0 partie' });
+    const chevron = row.lastElementChild;
+    expect(chevron).toHaveAttribute('aria-hidden', 'true');
+    expect(chevron?.querySelector('svg')).not.toBeNull();
+  });
+
   it('shows a plural count subtitle of active players', async () => {
     await playerRepository.create({ name: 'Alice' });
     await playerRepository.create({ name: 'Bob' });

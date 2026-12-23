@@ -17,3 +17,21 @@ export async function expectNoSeriousA11yViolations(page: Page): Promise<void> {
   );
   expect(blocking, summary.join('\n')).toEqual([]);
 }
+
+/**
+ * Assert the page is fully structured by landmarks: one `main`, no duplicate
+ * or unnamed banners, and no content outside a region (axe best-practice
+ * `landmark-*` and `region` rules). Screen-reader rotor navigation depends on it.
+ */
+export async function expectNoLandmarkViolations(page: Page): Promise<void> {
+  const results = await new AxeBuilder({ page })
+    .withTags(['best-practice'])
+    .analyze();
+  const landmark = results.violations.filter(
+    (v) => v.id.startsWith('landmark') || v.id === 'region',
+  );
+  const summary = landmark.map(
+    (v) => `${v.id} (${v.impact}) × ${v.nodes.length}: ${v.help}`,
+  );
+  expect(landmark, summary.join('\n')).toEqual([]);
+}

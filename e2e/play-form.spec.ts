@@ -74,7 +74,7 @@ test('on-the-fly: a player created from the autocomplete appears in Joueurs', as
   await openGame(page, /^Azul/);
   await page.getByRole('button', { name: /ajouter une partie/i }).click();
   await page.getByLabel('Ajouter un joueur').fill('Nina');
-  await page.getByRole('button', { name: /Créer .*Nina/ }).click();
+  await page.getByRole('option', { name: /Créer .*Nina/ }).click();
   await page.getByRole('switch', { name: /Nina a gagné/ }).click();
   await page.getByRole('button', { name: 'Enregistrer la partie' }).click();
 
@@ -168,4 +168,58 @@ test('abandon: leaving with unsaved changes asks before discarding', async ({
   await page.getByRole('button', { name: 'Retour' }).click();
   await page.getByRole('button', { name: 'Abandonner' }).click();
   await expect(page.getByTestId('game-detail')).toBeVisible();
+});
+
+test('keyboard only: add existing and new players, then save', async ({
+  page,
+}) => {
+  await ready(page);
+  await seed(
+    page,
+    `async ({ gameRepository, playerRepository }) => {
+      await gameRepository.create({ name: 'Catan', type: 'competitive' });
+      await playerRepository.create({ name: 'Camille' });
+      await playerRepository.create({ name: 'Léa' });
+    }`,
+  );
+
+  await openGame(page, /^Catan/);
+  await page.getByRole('button', { name: /ajouter une partie/i }).click();
+  await expect(page.getByText('Nouvelle partie')).toBeVisible();
+
+  const field = page.getByLabel('Ajouter un joueur');
+  await expect(field).toHaveAttribute('role', 'combobox');
+  await field.focus();
+
+  // Enter takes the first match of what was typed.
+  await page.keyboard.type('Cam');
+  await page.keyboard.press('Enter');
+  await expect(page.getByLabel('Score de Camille')).toBeVisible();
+  // The score field honours the product's 44px touch-target floor.
+  const scoreBox = await page.getByLabel('Score de Camille').boundingBox();
+  expect(scoreBox?.height ?? 0).toBeGreaterThanOrEqual(44);
+
+  // Arrow keys highlight a suggestion (announced via aria-activedescendant).
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('option', { name: /Léa/ })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await page.keyboard.press('Enter');
+  await expect(page.getByLabel('Score de Léa')).toBeVisible();
+
+  // Enter creates a novel name on the fly.
+  await page.keyboard.type('Nina');
+  await page.keyboard.press('Enter');
+  await expect(page.getByLabel('Score de Nina')).toBeVisible();
+
+  await page.getByLabel('Score de Camille').fill('42');
+  await page.getByRole('switch', { name: /Camille a gagné/ }).focus();
+  await page.keyboard.press('Space');
+  await page.getByRole('button', { name: 'Enregistrer la partie' }).focus();
+  await page.keyboard.press('Enter');
+
+  await expect(page.getByTestId('game-detail')).toBeVisible();
+  await expect(page.getByTestId('history')).toContainText('Camille');
+  await expect(page.getByTestId('history')).toContainText('Nina');
 });

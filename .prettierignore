@@ -13,3 +13,6 @@ docs/superpowers/mockups/
 
 # Local cache of the impeccable design plugin (excluded locally, so Prettier would otherwise pick it up).
 .impeccable/
+
+# Worktrees of the Claude desktop app (other sessions' checkouts).
+.claude

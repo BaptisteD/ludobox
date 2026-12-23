@@ -13,19 +13,21 @@
   position: relative;
 }
 
+/* Anchored to the BackHeader nav row (padding-top + 44px), not the header's
+   midpoint: on a notched phone the header grows by the status-bar inset and a
+   midpoint-centred button would sit half under it. */
 .options {
   position: absolute;
-  top: 50%;
+  top: calc(env(safe-area-inset-top, 0px) + var(--space-3));
   right: var(--space-5);
-  transform: translateY(-50%);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-width: 44px;
-  min-height: 44px;
+  height: 44px;
   border: none;
   background: transparent;
-  font-size: 28px;
+  font-size: 1.75rem;
   line-height: 1;
   color: var(--ink-primary);
   cursor: pointer;
@@ -192,13 +194,4 @@
   font-weight: var(--weight-text-medium);
   font-size: var(--type-body-size);
   color: var(--ink-muted);
-}
-
-.toast {
-  position: fixed;
-  left: 20px;
-  right: 20px;
-  bottom: 24px;
-  z-index: 20;
-  pointer-events: none;
 }

@@ -67,43 +67,54 @@
     'Baloo 2', system-ui, sans-serif; /* titles, big numbers, labels */
   --font-text: 'Hanken Grotesk', system-ui, sans-serif; /* meta, body, units */
 
-  /* ---- Typography · scale (size / line-height / tracking) ---- */
+  /* ---- Typography · scale (size / line-height / tracking) ----
+     Sizes are authored in rem (1rem = 16px at the browser default) so an OS or
+     browser "larger text" preference scales the whole type system; the px
+     value each one stands for is noted beside it. Spacing stays in px. */
   /* Record / hero number, success-rate % — Baloo 2 ExtraBold */
-  --type-hero-num-size: 60px;
+  --type-hero-num-size: 3.75rem; /* 60px */
   --type-hero-num-lh: 90%;
   --type-hero-num-tracking: -0.02em;
   /* Stat counter (parties · victoires) — Baloo 2 ExtraBold */
-  --type-counter-size: 44px;
+  --type-counter-size: 2.75rem; /* 44px */
   --type-counter-lh: 90%;
   --type-counter-tracking: -0.02em;
   /* Hero play count (Fiche jeu) — Baloo 2 ExtraBold */
-  --type-play-count-size: 28px;
+  --type-play-count-size: 1.75rem; /* 28px */
   --type-play-count-lh: 90%;
   --type-play-count-tracking: -0.01em;
   /* Game title — Baloo 2 ExtraBold */
-  --type-game-title-size: 36px;
+  --type-game-title-size: 2.25rem; /* 36px */
   --type-game-title-lh: 102%;
   --type-game-title-tracking: -0.01em;
+  /* Fiche partie context title (the game as context, not subject) — Baloo 2 ExtraBold */
+  --type-context-title-size: 1.6875rem; /* 27px */
+  --type-context-title-lh: 105%;
+  --type-context-title-tracking: -0.01em;
   /* Player name (Fiche joueur header) — Baloo 2 ExtraBold */
-  --type-player-name-size: 34px;
+  --type-player-name-size: 2.125rem; /* 34px */
   --type-player-name-lh: 104%;
   --type-player-name-tracking: -0.01em;
   /* Empty-state headline — Baloo 2 ExtraBold */
-  --type-empty-headline-size: 25px;
+  --type-empty-headline-size: 1.5625rem; /* 25px */
   --type-empty-headline-lh: 110%;
   /* Date number (chip) — Baloo 2 Bold */
-  --type-date-num-size: 19px;
+  --type-date-num-size: 1.1875rem; /* 19px */
   --type-date-num-lh: 100%;
   /* Section label — Hanken Grotesk ExtraBold, uppercase */
-  --type-section-label-size: 12px;
+  --type-section-label-size: 0.75rem; /* 12px */
   --type-section-label-tracking: 0.14em;
   /* Body / meta — Hanken Grotesk Medium */
-  --type-body-size: 14px;
-  /* Date month (chip) — Hanken Grotesk Bold */
-  --type-date-month-size: 9px;
+  --type-body-size: 0.875rem; /* 14px */
+  /* Date month (chip) — Hanken Grotesk Bold. 10px (audit P3: 9px was the
+     smallest text in the product); line-height 100% keeps the day + month
+     stack inside the 44px tile up to a 150% root text size. */
+  --type-date-month-size: 0.625rem; /* 10px */
+  --type-date-month-lh: 100%;
   --type-date-month-tracking: 0.08em;
 
   /* ---- Font weights ---- */
+  --weight-display-semibold: 600;
   --weight-display-bold: 700;
   --weight-display-extrabold: 800;
   --weight-text-medium: 500;

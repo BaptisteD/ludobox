@@ -80,7 +80,7 @@ Two families, strict division of labor.
 | Win count, list name | Baloo 2 Bold/SemiBold | 16–20 |
 | Body / meta | Hanken Grotesk Medium | 13–15 |
 | Section label | Hanken Grotesk ExtraBold | 12, tracking 0.14em |
-| Date month | Hanken Grotesk Bold | 9, tracking 0.08em |
+| Date month | Hanken Grotesk Bold | 10, line-height 100%, tracking 0.08em |
 
 Hierarchy comes from the Baloo/Hanken contrast plus the big scale jumps, not from boxes.
 
@@ -127,7 +127,7 @@ The Fiche partie is the corpus's **first form**, so it introduces the input voca
 - **Section labels:** the same Hanken ExtraBold uppercase 12px / 0.14em `ink/muted` label used everywhere, here heading `Date`, `Joueurs`, `Résultat collectif`, `Note`. `Note` pairs with a plain-case `facultatif` in `ink/faint`.
 - **Text field (date / note / add-player):** `surface/white`, 2px `ink/primary` outline, 14px radius, no shadow. Date field = calendar icon + full readable date (Baloo SemiBold 17px) + faint chevron. Note field = multi-line, top-aligned, filled or muted-placeholder.
 - **Add-player field:** white field led by a small **coral `+` disc** (a mini echo of the CTA) + `Ajouter un joueur…` placeholder. On focus it switches to a **coral 2px outline** with typed text + a coral caret.
-- **Participant row (competitive):** game-piece **avatar (38px, coral/teal/ink only** — gold is held back for the win/record meaning) with 2px ink outline + small `2px 2px 0` shadow, name (Baloo SemiBold 17px), then two fixed right-hand lanes — a **score input** (60×38 white field, 2px ink outline, integer, optional) and a **winner toggle** — plus a quiet `ink/faint` remove `×`. Lanes stay aligned across rows.
+- **Participant row (competitive):** game-piece **avatar (38px, coral/teal/ink only** — gold is held back for the win/record meaning) with 2px ink outline + small `2px 2px 0` shadow, name (Baloo SemiBold 17px), then two fixed right-hand lanes — a **score input** (60×44 white field — the 44px touch-target floor, 2px ink outline, integer, optional) and a **winner toggle** — plus a quiet `ink/faint` remove `×`. Lanes stay aligned across rows.
 - **Winner toggle:** a 40px crown control. **On** = `gold` fill + ink crown + `2px 2px 0` shadow; **off** = transparent + `ink/faint` outlined crown. State reads from fill/shadow/icon weight, never color alone. Ex-aequo = multiple toggles on. A one-line plain-language helper ("Touche le trophée pour désigner le gagnant. Le score est facultatif.") teaches it in place of a column header.
 - **Participant row (cooperative):** avatar + name + remove only — no score, no winner.
 - **Résultat collectif (segmented):** white track, 2px ink outline, two equal segments. Selected segment fills its semantic color with cream label + icon (`Succès` = teal + check, `Échec` = coral + cross); the other stays transparent with `ink/muted` label + icon. Same win/loss semantics as the history chips. Cooperative screens only.
@@ -218,6 +218,6 @@ A twenty-first surface, the **Système de design** poster, lives on its own page
 
 - WCAG 2.1 AA. Touch targets ≥44px (hard constraint).
 - Never color alone for win/loss, game type, or rank: always paired with icon, number, or label (already true in the file).
-- Verify contrast for cream-on-color (`#FFF6E9` on coral/teal) and muted ink (`#62533F`, `#C7B493`) against cream; the faint chevron and 9px month label are the riskiest, check both at AA.
+- Verify contrast for cream-on-color (`#FFF6E9` on coral/teal) and muted ink (`#62533F`, `#C7B493`) against cream; the faint chevron and 10px month label are the riskiest, check both at AA.
 - Respect `prefers-reduced-motion`.
 - Archived players stay present by name in history/stats (the "archivé" tag); render readable, never as an error state.

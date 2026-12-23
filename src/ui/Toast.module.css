@@ -92,7 +92,7 @@
 .headline {
   font-family: var(--font-display);
   font-weight: var(--weight-display-extrabold);
-  font-size: 19px;
+  font-size: 1.1875rem;
   line-height: 1.1;
 }
 
@@ -102,7 +102,7 @@
   gap: var(--space-1);
   font-family: var(--font-text);
   font-weight: var(--weight-text-bold);
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--gold-on-gold);
 }
 .subline svg {

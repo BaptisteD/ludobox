@@ -36,14 +36,14 @@
 }
 
 .unit {
-  font-size: 20px;
+  font-size: 1.25rem;
   color: var(--gold-on-gold);
 }
 
 .holder {
   font-family: var(--font-display);
   font-weight: var(--weight-display-bold);
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 
 /* ---- Success-rate specifics ---- */

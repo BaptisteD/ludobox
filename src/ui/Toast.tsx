@@ -9,7 +9,8 @@
  * back down through the bottom and calls `onDismiss` so the host can unmount it.
  * Degrades to an instant appearance/disappearance under prefers-reduced-motion
  * (handled in the stylesheet — the component renders identically either way).
- * Announced politely to assistive tech.
+ * Purely presentational: the live region that announces it belongs to the host
+ * (`ToastProvider`), which keeps that region mounted and empty between toasts.
  */
 import { useEffect, useState } from 'react';
 import { Check, CrownFilled } from './icons';
@@ -49,8 +50,6 @@ export function Toast({
 
   return (
     <div
-      role="status"
-      aria-live="polite"
       data-phase={leaving ? 'leave' : 'enter'}
       onAnimationEnd={() => {
         if (leaving) onDismiss?.();

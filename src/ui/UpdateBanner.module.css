@@ -20,7 +20,7 @@
   flex: 1;
   font-family: var(--font-display);
   font-weight: var(--weight-display-extrabold);
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.2;
   color: var(--ink-primary);
 }
@@ -34,7 +34,7 @@
   color: var(--on-dark-cream);
   font-family: var(--font-display);
   font-weight: var(--weight-display-extrabold);
-  font-size: 15px;
+  font-size: 0.9375rem;
   cursor: pointer;
 }
 

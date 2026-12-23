@@ -28,11 +28,14 @@ export { TextField, type TextFieldProps } from './TextField';
 export { DateField, type DateFieldProps } from './DateField';
 export { NoteField, type NoteFieldProps } from './NoteField';
 export { AddPlayerField, type AddPlayerFieldProps } from './AddPlayerField';
+export { Autocomplete, type AutocompleteProps } from './Autocomplete';
 export {
-  Autocomplete,
+  AUTOCOMPLETE_LABEL,
+  autocompleteItems,
+  autocompleteOptionId,
+  type AutocompleteItem,
   type AutocompletePlayer,
-  type AutocompleteProps,
-} from './Autocomplete';
+} from './autocompleteItems';
 
 export { RecordCard, type RecordCardProps } from './RecordCard';
 export { SuccessRateCard, type SuccessRateCardProps } from './SuccessRateCard';

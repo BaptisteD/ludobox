@@ -8,7 +8,7 @@
  * two write actions the spec puts here: « Modifier le jeu » (opens the form)
  * and « Supprimer le jeu » (confirm sheet, cascades to the game's plays).
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   avatarColorForName,
   BottomSheet,
@@ -25,17 +25,14 @@ import {
   RecordCard,
   SuccessRateCard,
   Tag,
-  Toast,
   Trash,
 } from '@/ui';
 import { gameRepository } from '@/db/gameRepository';
 import type { Game } from '@/domain/types';
 import { BackHeader } from '@/app/BackHeader';
 import { useNavigation } from '@/app/navigation/useNavigation';
-import {
-  usePlayCelebration,
-  type PlayCelebration,
-} from '@/app/PlayCelebration';
+import { usePlayCelebration } from '@/app/PlayCelebration';
+import { useToast } from '@/app/ToastProvider';
 import { loadGameSheet, toHistoryRow, type GameSheet } from './gameData';
 import styles from './GameDetail.module.css';
 
@@ -59,10 +56,11 @@ function metaLine(game: Game): string | null {
 export function GameDetail({ gameId }: GameDetailProps) {
   const { push, pop, resetToRoot } = useNavigation();
   const { consume } = usePlayCelebration();
+  const { show: showToast } = useToast();
   const [sheet, setSheet] = useState<GameSheet | null | undefined>(undefined);
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [celebration, setCelebration] = useState<PlayCelebration | null>(null);
+  const optionsRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -74,10 +72,19 @@ export function GameDetail({ gameId }: GameDetailProps) {
     };
   }, [gameId]);
 
+  // A record broken on the way here is celebrated by the shell's toast (the
+  // save confirmation doubles as the single acknowledgement a win gets).
   useEffect(() => {
     const c = consume(gameId);
-    if (c) setCelebration(c);
-  }, [consume, gameId]);
+    if (c) {
+      showToast({
+        name: c.holderName,
+        avatarColor: avatarColorForName(c.holderName),
+        headline: `Nouveau record, ${c.holderName}`,
+        subline: `Partie enregistrée · ${c.score} pts`,
+      });
+    }
+  }, [consume, gameId, showToast]);
 
   // Reachability guard: the game may have been deleted from under us.
   if (sheet === null) {
@@ -114,10 +121,12 @@ export function GameDetail({ gameId }: GameDetailProps) {
       <div className={styles.header}>
         <BackHeader title="" onBack={pop} />
         <button
+          ref={optionsRef}
           type="button"
           className={styles.options}
           aria-label="Options du jeu"
           aria-haspopup="menu"
+          aria-expanded={menuOpen}
           onClick={() => setMenuOpen((open) => !open)}
         >
           <span aria-hidden="true">⋮</span>
@@ -125,6 +134,8 @@ export function GameDetail({ gameId }: GameDetailProps) {
         {menuOpen ? (
           <OverflowMenu
             className={styles.menu}
+            onClose={() => setMenuOpen(false)}
+            triggerRef={optionsRef}
             items={[
               {
                 label: 'Modifier le jeu',
@@ -302,18 +313,8 @@ export function GameDetail({ gameId }: GameDetailProps) {
         actionLabel="Supprimer le jeu"
         onAction={confirmDelete}
         onCancel={() => setConfirmOpen(false)}
+        returnFocusRef={optionsRef}
       />
-
-      {celebration ? (
-        <Toast
-          name={celebration.holderName}
-          avatarColor={avatarColorForName(celebration.holderName)}
-          headline={`Nouveau record, ${celebration.holderName}`}
-          subline={`Partie enregistrée · ${celebration.score} pts`}
-          onDismiss={() => setCelebration(null)}
-          className={styles.toast}
-        />
-      ) : null}
     </div>
   );
 }

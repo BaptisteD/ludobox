@@ -35,7 +35,7 @@
 .label {
   font-family: var(--font-display);
   font-weight: var(--weight-display-bold);
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1;
 }
 

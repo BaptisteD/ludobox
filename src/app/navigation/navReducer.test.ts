@@ -8,7 +8,7 @@ import {
 import type { NavState, Screen } from './types';
 
 const detail = (depth: number): Screen => ({
-  kind: 'placeholder-detail',
+  kind: 'game-detail',
   id: `obj-${depth}`,
   depth,
 });
