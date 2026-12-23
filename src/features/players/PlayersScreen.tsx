@@ -1,8 +1,8 @@
 /**
  * Joueurs — the first-level list of active players (Brique 5), replacing the
  * Brique 3 placeholder. Each row is a player vignette (avatar + name + a
- * read-time play count in a fixed right-aligned slot); tapping it opens the
- * fiche joueur. There is no per-row archive action (archive lives on the fiche,
+ * read-time play count in a fixed right-aligned slot + the faint disclosure
+ * chevron the Collection rows carry); tapping it opens the fiche joueur. There is no per-row archive action (archive lives on the fiche,
  * PRD fiche-joueur v2 §4.4). The create CTA opens a light bottom-sheet form.
  * With no player, an inviting empty state takes over. Counts are recomputed on
  * every focus (the project invariant: never stored).
@@ -12,6 +12,7 @@ import {
   Avatar,
   avatarColorForName,
   Button,
+  Chevron,
   DiceMotif,
   plural,
   Plus,
@@ -115,6 +116,9 @@ export function PlayersScreen({
                     <span className={styles.count} aria-hidden="true">
                       <span className={styles.countNum}>{playCount}</span>
                       <span className={styles.countUnit}>{unit}</span>
+                    </span>
+                    <span className={styles.chevron} aria-hidden="true">
+                      <Chevron size={18} />
                     </span>
                   </button>
                 </li>
