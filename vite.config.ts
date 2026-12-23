@@ -2,6 +2,7 @@ import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { fileURLToPath, URL } from 'node:url';
+import { fontPreload } from './vite/fontPreload';
 
 export default defineConfig({
   resolve: {
@@ -11,6 +12,8 @@ export default defineConfig({
   },
   plugins: [
     react(),
+    // The two latin subsets paint the first screen; latin-ext loads on demand.
+    fontPreload(['baloo2-latin.woff2', 'hanken-latin.woff2']),
     VitePWA({
       registerType: 'prompt',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],

@@ -38,7 +38,12 @@ export default tseslint.config(
   },
   {
     // Node-side config & scripts.
-    files: ['vite.config.ts', 'playwright.config.ts', 'scripts/**/*.{js,mjs}'],
+    files: [
+      'vite.config.ts',
+      'playwright.config.ts',
+      'vite/**/*.ts',
+      'scripts/**/*.{js,mjs}',
+    ],
     languageOptions: { globals: globals.node },
   },
   {
