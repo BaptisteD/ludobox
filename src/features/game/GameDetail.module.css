@@ -195,12 +195,3 @@
   font-size: var(--type-body-size);
   color: var(--ink-muted);
 }
-
-.toast {
-  position: fixed;
-  left: var(--space-5);
-  right: var(--space-5);
-  bottom: var(--space-6);
-  z-index: 20;
-  pointer-events: none;
-}

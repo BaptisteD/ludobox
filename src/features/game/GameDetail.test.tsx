@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { db } from '@/db/db';
@@ -12,6 +12,7 @@ import {
   PlayCelebrationProvider,
   usePlayCelebration,
 } from '@/app/PlayCelebration';
+import { ToastProvider } from '@/app/ToastProvider';
 import { GameDetail } from './GameDetail';
 
 beforeEach(async () => {
@@ -185,7 +186,7 @@ describe('GameDetail — game actions', () => {
 });
 
 describe('GameDetail — celebration toast', () => {
-  it('shows the record toast when a celebration is pending for the game', async () => {
+  it("shows the record toast, inside the app's persistent status region, when a celebration is pending for the game", async () => {
     const g = await gameRepository.create({
       name: 'Catan',
       type: 'competitive',
@@ -209,13 +210,21 @@ describe('GameDetail — celebration toast', () => {
     render(
       <NavigationProvider>
         <PlayCelebrationProvider>
-          <Harness />
+          <ToastProvider>
+            <Harness />
+          </ToastProvider>
         </PlayCelebrationProvider>
       </NavigationProvider>,
     );
 
-    expect(await screen.findByText('Nouveau record, Léa')).toBeInTheDocument();
-    expect(screen.getByText(/142 pts/)).toBeInTheDocument();
+    // The toast lands in the live region the shell mounted before the fiche
+    // did — never in a region created with the text already inside it.
+    const region = screen.getByRole('status');
+    expect(
+      await within(region).findByText('Nouveau record, Léa'),
+    ).toBeInTheDocument();
+    expect(within(region).getByText(/142 pts/)).toBeInTheDocument();
+    expect(screen.getAllByRole('status')).toEqual([region]);
   });
 });
 

@@ -7,12 +7,15 @@ import { playerRepository } from '@/db/playerRepository';
 import { AppShell } from './AppShell';
 import { NavigationProvider } from './navigation/NavigationProvider';
 import { PlayCelebrationProvider } from './PlayCelebration';
+import { ToastProvider } from './ToastProvider';
 
 function renderShell() {
   return render(
     <NavigationProvider>
       <PlayCelebrationProvider>
-        <AppShell />
+        <ToastProvider>
+          <AppShell />
+        </ToastProvider>
       </PlayCelebrationProvider>
     </NavigationProvider>,
   );
@@ -185,11 +188,13 @@ describe('AppShell — play-form journey', () => {
 
     // The save pops the form, GameDetail remounts and consumes the celebration;
     // give that async chain headroom so the assertion never flakes under load.
+    // The toast is announced from the shell's persistent status region.
     expect(
       await screen.findByText('Nouveau record, Léa', undefined, {
         timeout: 5000,
       }),
     ).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Nouveau record, Léa');
     expect(
       await screen.findByTestId('history', undefined, { timeout: 5000 }),
     ).toHaveTextContent('Léa');
