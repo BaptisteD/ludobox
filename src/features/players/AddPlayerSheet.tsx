@@ -3,10 +3,16 @@
  * with a single name field + « Ajouter ». The kit `BottomSheet` is confirm-only,
  * so this is a sibling sheet that hosts an input. Validation stays in the domain
  * — the repo is the authority (throws `DomainError`); we map the code to French
- * copy. Cancel/scrim closes with no write. Renders nothing when closed.
+ * copy. Cancel/scrim/Escape close with no write. Renders nothing when closed.
+ *
+ * Same modal contract as `BottomSheet` (portal + `useModalDialog`): focus lands
+ * in the name field, Tab stays inside, the shell is inert behind the scrim,
+ * and focus returns to the « Ajouter un joueur » trigger on close.
  */
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { Button, TextField } from '@/ui';
+import { useModalDialog } from '@/ui/useModalDialog';
 import { playerRepository } from '@/db/playerRepository';
 import { DomainError } from '@/domain/validation';
 import { playerErrorMessage } from './playerMessages';
@@ -26,6 +32,8 @@ export function AddPlayerSheet({
 }: AddPlayerSheetProps) {
   const [name, setName] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLFormElement>(null);
+  useModalDialog(open, { dialogRef, onClose: onCancel });
 
   // Fresh field each time the sheet opens.
   useEffect(() => {
@@ -48,12 +56,14 @@ export function AddPlayerSheet({
     }
   }
 
-  return (
+  return createPortal(
     <div className={styles.scrim} onClick={onCancel}>
       <form
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="Ajouter un joueur"
+        tabIndex={-1}
         className={styles.sheet}
         onClick={(e) => e.stopPropagation()}
         onSubmit={submit}
@@ -65,7 +75,6 @@ export function AddPlayerSheet({
           label="Nom du joueur"
           hideLabel={false}
           accent
-          autoFocus
           value={name}
           onChange={(e) => setName(e.target.value)}
           className={styles.field}
@@ -81,6 +90,7 @@ export function AddPlayerSheet({
           Annuler
         </button>
       </form>
-    </div>
+    </div>,
+    document.body,
   );
 }

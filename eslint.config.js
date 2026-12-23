@@ -13,6 +13,8 @@ export default tseslint.config(
       'coverage',
       'playwright-report',
       'test-results',
+      // Git worktrees of this repo kept by the Claude app: never lint from here.
+      '.claude/**',
     ],
   },
   {

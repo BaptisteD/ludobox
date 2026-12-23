@@ -28,21 +28,21 @@
 .title {
   font-family: var(--font-display);
   font-weight: var(--weight-display-extrabold);
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.1;
   color: var(--ink-primary);
 }
 
 .subline {
   font-family: var(--font-text);
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--ink-muted);
 }
 
 .action {
   font-family: var(--font-text);
   font-weight: var(--weight-text-extrabold);
-  font-size: 12px;
+  font-size: 0.75rem;
   letter-spacing: var(--type-section-label-tracking);
   text-transform: uppercase;
   color: var(--ink-primary);

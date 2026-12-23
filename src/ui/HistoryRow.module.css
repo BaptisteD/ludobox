@@ -59,7 +59,7 @@
   white-space: nowrap;
   font-family: var(--font-display);
   font-weight: var(--weight-display-bold);
-  font-size: 17px;
+  font-size: 1.0625rem;
   color: var(--ink-primary);
 }
 
@@ -120,6 +120,13 @@
   flex-shrink: 0;
 }
 
+/* With the "Score non renseigné" note the headline may wrap: the winner's name
+   (the primary fact) stays whole and the note drops to its own line when the
+   row is short of room, instead of the name taking the ellipsis. */
+.headline:has(.scoreUnset) {
+  flex-wrap: wrap;
+}
+
 .trophy {
   display: inline-flex;
   color: var(--gold-trophy);
@@ -128,7 +135,7 @@
 .score {
   font-family: var(--font-display);
   font-weight: var(--weight-display-extrabold);
-  font-size: 19px;
+  font-size: 1.1875rem;
   color: var(--gold-ink);
 }
 

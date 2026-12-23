@@ -196,6 +196,31 @@ describe('AppShell — play-form journey', () => {
   });
 });
 
+describe('AppShell — landmarks', () => {
+  /** Sectioning ancestors that demote a <header> from the banner role. */
+  const SECTIONING = 'main, article, aside, nav, section';
+
+  it('wraps every screen in a single main; no header is a page banner', async () => {
+    await gameRepository.create({ name: 'Catan', type: 'competitive' });
+    const user = userEvent.setup();
+    renderShell();
+
+    const main = screen.getByRole('main');
+    expect(screen.getAllByRole('main')).toHaveLength(1);
+    for (const header of document.querySelectorAll('header')) {
+      expect(main.contains(header)).toBe(true);
+      expect(header.closest(SECTIONING)).not.toBeNull();
+    }
+
+    await user.click(await screen.findByRole('button', { name: /^Catan/ }));
+    await screen.findByTestId('game-detail');
+    for (const header of document.querySelectorAll('header')) {
+      expect(main.contains(header)).toBe(true);
+    }
+    expect(screen.getAllByRole('main')).toHaveLength(1);
+  });
+});
+
 describe('AppShell — backup screen', () => {
   it('opens Sauvegarde from the Collection header icon, hides the bottom bar, pops back', async () => {
     const user = userEvent.setup();

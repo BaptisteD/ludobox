@@ -16,7 +16,7 @@ recette **Vitest** (logique) + **Playwright** (E2E ciblés).
 
 ```bash
 npm install
-npx playwright install chromium   # navigateur pour les tests E2E
+npx playwright install chromium webkit   # navigateurs pour les tests E2E
 ```
 
 ## Scripts

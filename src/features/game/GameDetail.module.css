@@ -13,19 +13,21 @@
   position: relative;
 }
 
+/* Anchored to the BackHeader nav row (padding-top + 44px), not the header's
+   midpoint: on a notched phone the header grows by the status-bar inset and a
+   midpoint-centred button would sit half under it. */
 .options {
   position: absolute;
-  top: 50%;
+  top: calc(env(safe-area-inset-top, 0px) + var(--space-3));
   right: var(--space-5);
-  transform: translateY(-50%);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-width: 44px;
-  min-height: 44px;
+  height: 44px;
   border: none;
   background: transparent;
-  font-size: 28px;
+  font-size: 1.75rem;
   line-height: 1;
   color: var(--ink-primary);
   cursor: pointer;
@@ -116,8 +118,13 @@
   width: 100%;
 }
 
-.feature {
-  margin: 0 var(--space-5);
+/* The tilted gold card takes its side inset from this row's padding, never
+   from a margin of its own: WebKit sizes the scrollable area from the card's
+   rotated bounding box (a couple of px wider than its layout box) *plus* its
+   end margin, which pushed 2px past the screen and let the whole sheet pan
+   sideways on iOS. Padding on a wrapper keeps the tilt inside the row. */
+.featureRow {
+  padding: 0 var(--space-5);
 }
 
 .recordEmpty {
@@ -196,9 +203,9 @@
 
 .toast {
   position: fixed;
-  left: 20px;
-  right: 20px;
-  bottom: 24px;
+  left: var(--space-5);
+  right: var(--space-5);
+  bottom: var(--space-6);
   z-index: 20;
   pointer-events: none;
 }

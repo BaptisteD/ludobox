@@ -15,7 +15,7 @@ function Probe({ onBlocked }: { onBlocked: () => void }) {
   const blocked = useRef(onBlocked);
   blocked.current = onBlocked;
   useEffect(() => {
-    push({ kind: 'placeholder-detail', id: 'x', depth: 1 });
+    push({ kind: 'game-detail', id: 'x', depth: 1 });
   }, [push]);
   useEffect(
     () =>
@@ -40,7 +40,7 @@ function UnregisterProbe() {
   const { push, pop, registerBackGuard, state } = useNavigation();
   const unregister = useRef<(() => void) | null>(null);
   useEffect(() => {
-    push({ kind: 'placeholder-detail', id: 'x', depth: 1 });
+    push({ kind: 'game-detail', id: 'x', depth: 1 });
   }, [push]);
   useEffect(() => {
     unregister.current = registerBackGuard({

@@ -4,6 +4,9 @@
  * switches and detail dives. The top-of-stack detail renders as an overlay
  * above them. The bottom bar is rendered solely from `bottomBarVisible` — the
  * one centralized "first level only" rule, never decided per screen.
+ *
+ * The stacked area is the page's single `main` landmark; the bottom bar is its
+ * `nav`. Screen headers therefore never read as page banners.
  */
 import { BottomBar } from './BottomBar';
 import { bottomBarVisible, isFirstLevel } from './navigation/navReducer';
@@ -14,7 +17,6 @@ import { BackupScreen } from '@/features/backup';
 import { GameDetail } from '@/features/game';
 import { PlayerDetail, PlayersScreen } from '@/features/players';
 import { PlayForm } from '@/features/play-form';
-import { PlaceholderDetail } from './screens/PlaceholderDetail';
 import styles from './AppShell.module.css';
 
 /** Maps the top-of-stack detail to its screen component. */
@@ -30,8 +32,6 @@ function renderDetail(screen: Screen) {
       return <BackupScreen />;
     case 'play-form':
       return <PlayForm screen={screen} />;
-    case 'placeholder-detail':
-      return <PlaceholderDetail screen={screen} />;
   }
 }
 
@@ -42,7 +42,7 @@ export function AppShell() {
 
   return (
     <div className={styles.shell} data-testid="app-shell">
-      <div className={styles.viewport}>
+      <main className={styles.viewport}>
         {/* First-level screens — always mounted, hidden under a detail. */}
         <div
           className={styles.layer}
@@ -72,7 +72,7 @@ export function AppShell() {
             {renderDetail(topDetail)}
           </div>
         ) : null}
-      </div>
+      </main>
 
       {bottomBarVisible(state) ? (
         <BottomBar active={state.tab} onSelect={selectTab} />

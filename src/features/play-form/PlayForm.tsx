@@ -6,10 +6,19 @@
  * the domain. The back guard (in-app + hardware) is registered while the draft is
  * dirty so leaving with unsaved changes asks first (US9).
  */
-import { useEffect, useReducer, useRef, useState } from 'react';
+import {
+  useEffect,
+  useId,
+  useReducer,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from 'react';
 import {
   AddPlayerField,
   Autocomplete,
+  autocompleteItems,
+  autocompleteOptionId,
   Avatar,
   avatarColorForName,
   BottomSheet,
@@ -25,6 +34,7 @@ import {
   Trash,
   Undo,
   WinnerToggle,
+  type AutocompleteItem,
   type AutocompletePlayer,
   type CoopResult as SegmentedValue,
 } from '@/ui';
@@ -92,7 +102,11 @@ export function PlayForm({ screen }: PlayFormProps) {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [abandonOpen, setAbandonOpen] = useState(false);
   const [playerSuggestOpen, setPlayerSuggestOpen] = useState(false);
+  // Keyboard-active suggestion (arrow keys); -1 = none highlighted.
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const listboxId = `${useId()}-joueurs`;
   const addPlayerRef = useRef<HTMLDivElement>(null);
+  const optionsRef = useRef<HTMLButtonElement>(null);
 
   const isEdit = screen.mode === 'edit';
   const loadScreen: PlayFormScreen =
@@ -217,6 +231,10 @@ export function PlayForm({ screen }: PlayFormProps) {
     addedIds,
   });
   const suggestions = trimmedQuery ? candidates : recentSuggestions;
+  // The one ordering shared with the listbox rendering (Autocomplete).
+  const items = autocompleteItems(query, suggestions, canCreate);
+  const suggestOpen = playerSuggestOpen && items.length > 0;
+  const active = suggestOpen && activeIndex < items.length ? activeIndex : -1;
 
   function addExisting(player: AutocompletePlayer) {
     dispatch({
@@ -247,6 +265,42 @@ export function PlayForm({ screen }: PlayFormProps) {
       },
     });
     setQuery('');
+  }
+
+  function selectItem(item: AutocompleteItem) {
+    if (item.kind === 'player') addExisting(item.player);
+    else addNew(item.name);
+    setActiveIndex(-1);
+  }
+
+  // The combobox keyboard contract (WCAG 2.1.1): arrows move the active
+  // option (wrapping), Enter takes it — or row 0, the best match of what was
+  // typed (exact, then prefix) — and Escape/Tab (document listener above)
+  // close the list.
+  function onAddPlayerKeyDown(e: ReactKeyboardEvent<HTMLInputElement>) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (items.length === 0) return;
+      const down = e.key === 'ArrowDown';
+      if (!suggestOpen) {
+        setPlayerSuggestOpen(true);
+        setActiveIndex(down ? 0 : items.length - 1);
+        return;
+      }
+      if (active < 0) setActiveIndex(down ? 0 : items.length - 1);
+      else
+        setActiveIndex(
+          (active + (down ? 1 : -1) + items.length) % items.length,
+        );
+      return;
+    }
+    if (e.key === 'Enter') {
+      if (!suggestOpen) return;
+      const index = active >= 0 ? active : trimmedQuery ? 0 : -1;
+      if (index < 0) return;
+      e.preventDefault();
+      selectItem(items[index]);
+    }
   }
 
   const form = loaded; // narrowed: non-null past the guard above
@@ -291,10 +345,12 @@ export function PlayForm({ screen }: PlayFormProps) {
         {isEdit ? (
           <>
             <button
+              ref={optionsRef}
               type="button"
               className={styles.options}
               aria-label="Options de la partie"
               aria-haspopup="menu"
+              aria-expanded={menuOpen}
               onClick={() => setMenuOpen((o) => !o)}
             >
               <span aria-hidden="true">⋮</span>
@@ -302,6 +358,8 @@ export function PlayForm({ screen }: PlayFormProps) {
             {menuOpen ? (
               <OverflowMenu
                 className={styles.menu}
+                onClose={() => setMenuOpen(false)}
+                triggerRef={optionsRef}
                 items={[
                   {
                     label: 'Supprimer la partie',
@@ -409,18 +467,36 @@ export function PlayForm({ screen }: PlayFormProps) {
           <div className={styles.addPlayer} ref={addPlayerRef}>
             <AddPlayerField
               value={query}
+              role="combobox"
+              autoComplete="off"
+              aria-autocomplete="list"
+              aria-expanded={suggestOpen}
+              aria-controls={suggestOpen ? listboxId : undefined}
+              aria-activedescendant={
+                active >= 0
+                  ? autocompleteOptionId(listboxId, active)
+                  : undefined
+              }
               onFocus={() => setPlayerSuggestOpen(true)}
               onChange={(e) => {
                 setQuery(e.target.value);
                 setPlayerSuggestOpen(true);
+                setActiveIndex(-1);
               }}
+              onKeyDown={onAddPlayerKeyDown}
             />
-            {playerSuggestOpen && (suggestions.length > 0 || canCreate) ? (
+            {suggestOpen ? (
               <Autocomplete
+                id={listboxId}
+                activeIndex={active}
                 query={query}
                 players={suggestions}
-                onSelect={addExisting}
-                onCreate={canCreate ? addNew : undefined}
+                onSelect={(player) => selectItem({ kind: 'player', player })}
+                onCreate={
+                  canCreate
+                    ? (name) => selectItem({ kind: 'create', name })
+                    : undefined
+                }
               />
             ) : null}
           </div>
@@ -480,6 +556,7 @@ export function PlayForm({ screen }: PlayFormProps) {
         actionLabel="Supprimer la partie"
         onAction={handleDelete}
         onCancel={() => setDeleteOpen(false)}
+        returnFocusRef={optionsRef}
       />
       <BottomSheet
         open={abandonOpen}

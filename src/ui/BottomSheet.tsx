@@ -1,14 +1,20 @@
 /**
  * Destructive/confirm bottom sheet (DESIGN.md §Destructive sheet, §Confirm
  * sheets). Dimmed warm scrim + grabber + 64px coral icon disc + Baloo title +
- * Hanken copy + coral action button + plain "Annuler" text button.
+ * Hanken body + coral action button + quiet text cancel. Open state and both
+ * callbacks belong to the caller. Renders nothing when closed.
  *
- * Presentational: visibility and the action/cancel handlers are owned by the
- * caller. Renders nothing when closed.
+ * A modal dialog in the ARIA sense: portaled to `document.body` so the app
+ * shell can go `inert` behind it, focus lands on the quiet cancel action (the
+ * safe choice for a destructive sheet), Tab stays inside, Escape cancels, and
+ * focus returns to `returnFocusRef` (or the previously focused element) on
+ * close — see `useModalDialog`.
  */
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode, type RefObject } from 'react';
+import { createPortal } from 'react-dom';
 import { Button } from './Button';
 import { IconDisc } from './IconDisc';
+import { useModalDialog } from './useModalDialog';
 import styles from './BottomSheet.module.css';
 
 export interface BottomSheetProps {
@@ -22,6 +28,12 @@ export interface BottomSheetProps {
   onAction: () => void;
   onCancel: () => void;
   cancelLabel?: string;
+  /**
+   * Where focus goes back on close. Defaults to the element focused when the
+   * sheet opened; pass the trigger explicitly when that element unmounts
+   * meanwhile (an overflow-menu item, typically).
+   */
+  returnFocusRef?: RefObject<HTMLElement | null>;
 }
 
 export function BottomSheet({
@@ -33,14 +45,26 @@ export function BottomSheet({
   onAction,
   onCancel,
   cancelLabel = 'Annuler',
+  returnFocusRef,
 }: BottomSheetProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  useModalDialog(open, {
+    dialogRef,
+    onClose: onCancel,
+    initialFocusRef: cancelRef,
+    returnFocusRef,
+  });
+
   if (!open) return null;
-  return (
+  return createPortal(
     <div className={styles.scrim} onClick={onCancel}>
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={title}
+        tabIndex={-1}
         className={styles.sheet}
         onClick={(e) => e.stopPropagation()}
       >
@@ -55,10 +79,16 @@ export function BottomSheet({
           <div className={styles.rich}>{body}</div>
         )}
         <Button label={actionLabel} onClick={onAction} />
-        <button type="button" className={styles.cancel} onClick={onCancel}>
+        <button
+          ref={cancelRef}
+          type="button"
+          className={styles.cancel}
+          onClick={onCancel}
+        >
           {cancelLabel}
         </button>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

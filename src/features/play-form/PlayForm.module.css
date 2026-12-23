@@ -7,11 +7,13 @@
   position: relative;
 }
 
+/* Anchored to the BackHeader nav row (padding-top + 44px), not the header's
+   midpoint: on a notched phone the header grows by the status-bar inset and a
+   midpoint-centred button would sit half under it. */
 .options {
   position: absolute;
-  top: 50%;
-  right: 12px;
-  transform: translateY(-50%);
+  top: calc(env(safe-area-inset-top, 0px) + var(--space-3));
+  right: var(--space-3);
   display: grid;
   place-items: center;
   width: 44px;
@@ -19,47 +21,51 @@
   border: none;
   background: transparent;
   color: var(--ink-primary);
-  font-size: 22px;
+  font-size: 1.375rem;
   cursor: pointer;
 }
 
 .menu {
   position: absolute;
-  top: 56px;
-  right: 12px;
+  top: 100%;
+  right: var(--space-3);
   z-index: 10;
 }
 
 .body {
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  padding: 8px 20px 40px;
+  gap: var(--space-6);
+  padding: var(--space-2) var(--space-5) calc(var(--space-8) + var(--space-2));
 }
 
 .context {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
   align-items: flex-start;
 }
 
-.overline {
+/* Section-label recipe (DESIGN.md §Typography): Hanken ExtraBold, uppercase,
+   wide tracking, muted ink. */
+.overline,
+.label {
   font-family: var(--font-text);
-  font-weight: 800;
+  font-weight: var(--weight-text-extrabold);
   text-transform: uppercase;
-  letter-spacing: 0.14em;
-  font-size: 12px;
+  letter-spacing: var(--type-section-label-tracking);
+  font-size: var(--type-section-label-size);
   color: var(--ink-muted);
 }
 
+/* The game as context, not subject: deliberately under the 36px read hero. */
 .gameTitle {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 27px;
-  line-height: 1.05;
-  letter-spacing: -0.01em;
+  font-weight: var(--weight-display-extrabold);
+  font-size: var(--type-context-title-size);
+  line-height: var(--type-context-title-lh);
+  letter-spacing: var(--type-context-title-tracking);
   color: var(--ink-primary);
 }
 
@@ -69,53 +75,46 @@
   gap: 10px;
 }
 
-.label {
-  font-family: var(--font-text);
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  font-size: 12px;
-  color: var(--ink-muted);
-}
-
 .optional {
   text-transform: none;
   letter-spacing: 0;
   color: var(--ink-muted);
-  font-weight: 700;
+  font-weight: var(--weight-text-bold);
 }
 
 .helper {
   margin: 0;
   font-family: var(--font-text);
-  font-weight: 500;
-  font-size: 14px;
+  font-weight: var(--weight-text-medium);
+  font-size: var(--type-body-size);
   color: var(--ink-muted);
 }
 
+/* min-height, not height: at a large text-size preference the long date wraps
+   to two lines and the field must grow with it. */
 .dateField {
   position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
   background: var(--surface-white);
-  border: 2px solid var(--ink-primary);
-  border-radius: 14px;
-  padding: 0 14px;
-  height: 52px;
+  border: var(--outline-thin) solid var(--ink-primary);
+  border-radius: var(--radius-chip);
+  padding: var(--space-2) 14px;
+  min-height: 52px;
   color: var(--ink-primary);
 }
 
 .dateField:focus-within {
-  outline: 2px solid var(--ink-primary);
+  outline: var(--outline-thin) solid var(--ink-primary);
   outline-offset: 2px;
 }
 
 .dateValue {
   flex: 1;
   font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 17px;
+  font-weight: var(--weight-display-semibold);
+  font-size: 1.0625rem;
   color: var(--ink-primary);
 }
 
@@ -143,39 +142,49 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .participant {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
+/* The name yields to the fixed score/toggle/remove lanes: it wraps (hyphenated
+   in French) rather than pushing the row past the screen edge at large text sizes. */
 .participantName {
   flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
   font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 17px;
+  font-weight: var(--weight-display-semibold);
+  font-size: 1.0625rem;
   color: var(--ink-primary);
 }
 
+/* 60×44: the 44px touch-target floor (PRODUCT.md), the same height lane as the
+   winner toggle beside it. */
 .score {
   flex-shrink: 0;
   width: 60px;
-  height: 38px;
+  height: 44px;
   text-align: center;
   background: var(--surface-white);
-  border: 2px solid var(--ink-primary);
-  border-radius: 12px;
+  border: var(--outline-thin) solid var(--ink-primary);
+  border-radius: var(--radius-chip);
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 16px;
+  font-weight: var(--weight-display-bold);
+  font-size: 1rem;
   color: var(--ink-primary);
 }
 
-.score:focus {
-  outline: none;
+/* Keyboard focus must stay visible (WCAG 2.4.7): the same 2px ink ring the
+   other fields draw on :focus-within. */
+.score:focus-visible {
+  outline: var(--outline-thin) solid var(--ink-primary);
+  outline-offset: 2px;
 }
 
 .remove {
@@ -197,13 +206,13 @@
 .error {
   margin: 0;
   font-family: var(--font-text);
-  font-weight: 700;
-  font-size: 14px;
+  font-weight: var(--weight-text-bold);
+  font-size: var(--type-body-size);
   color: var(--coral);
 }
 
 .cta {
-  margin-top: 8px;
+  margin-top: var(--space-2);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -211,7 +220,7 @@
 }
 
 .unavailable {
-  padding: 40px 20px;
+  padding: calc(var(--space-8) + var(--space-2)) var(--space-5);
   text-align: center;
   font-family: var(--font-text);
   color: var(--ink-muted);

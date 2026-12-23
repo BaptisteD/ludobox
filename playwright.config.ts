@@ -19,6 +19,13 @@ export default defineConfig({
       name: 'mobile-chromium',
       use: { ...devices['Pixel 7'] },
     },
+    // Safari's engine, for what Chromium cannot see: the two size scrollable
+    // overflow differently. Scoped to the layout guard to keep the run short.
+    {
+      name: 'mobile-webkit',
+      testMatch: /layout\.spec\.ts/,
+      use: { ...devices['iPhone 15'] },
+    },
   ],
   webServer: {
     command: 'npm run dev',

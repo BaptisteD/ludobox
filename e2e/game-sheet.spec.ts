@@ -138,3 +138,31 @@ test('stats recompute after a play is removed; archived holder stays by name', a
   await expect(page.getByText('30').first()).toBeVisible();
   await expect(page.getByText('99')).toHaveCount(0);
 });
+
+test('history keeps a long winner name whole when the score is unset', async ({
+  page,
+}) => {
+  await ready(page);
+  await seed(
+    page,
+    `async ({ gameRepository, playerRepository, playRepository }) => {
+      const catan = await gameRepository.create({ name: 'Catan', type: 'competitive' });
+      const jc = await playerRepository.create({ name: 'Jean-Christophe' });
+      const lea = await playerRepository.create({ name: 'Léa' });
+      await playRepository.create({ gameId: catan.id, playedAt: new Date('2026-05-24'), participations: [
+        { playerId: jc.id, isWinner: true },
+        { playerId: lea.id },
+      ]});
+    }`,
+  );
+
+  await openGame(page, /^Catan/);
+  const row = page.getByTestId('history').getByRole('listitem').first();
+  const winner = row.getByText('Jean-Christophe', { exact: true });
+  await expect(winner).toBeVisible();
+  await expect(row.getByText('Score non renseigné')).toBeVisible();
+  // The primary fact (who won) is never the one that gets the ellipsis.
+  expect(await winner.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(
+    false,
+  );
+});
